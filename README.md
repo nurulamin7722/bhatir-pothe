@@ -48,3 +48,27 @@ HTTPS-এর জন্য `certbot --nginx` চালাও। পাতা `htt
 - প্রতিটা সংযোগ সেকেন্ডে সর্বোচ্চ ৬০টা বার্তা পাঠাতে পারে।
 - প্রতিটা খেলোয়াড়ের অবস্থার তথ্য সর্বোচ্চ ৪ KB।
 - লগইন নেই: লিঙ্ক যার কাছে আছে, সে-ই রুমে ঢুকতে পারে।
+
+---
+
+# Cloudflare Workers-এ deploy
+
+রিপোর মূল ফোল্ডারে থাকা `wrangler.jsonc` দুটো জিনিস যুক্ত করে:
+- **`ASSETS`:** `index.html` (গেমের পাতা)। `.assetsignore` বাকি সব ফাইল লুকিয়ে রাখে।
+- **`GAME`:** Durable Object (`GameRoom`, কোড আছে `cloudflare/src/worker.js`-এ)। এটাই `/ws`-এ লবি আর সব রুম চালায়। SQLite-ভিত্তিক বলে free plan-এও চলে।
+
+## GitHub থেকে (Workers Builds)
+Cloudflare ড্যাশবোর্ডে Worker-এর Settings → Build-এ এগুলো দাও:
+- **Root directory:** ফাঁকা রাখো (রিপোর মূল ফোল্ডার)
+- **Build command:** ফাঁকা রাখো
+- **Deploy command:** `npx wrangler deploy`
+
+`main`-এ push করলেই নতুন সংস্করণ deploy হবে। Worker-এর Bindings-এ `GAME` আর `ASSETS` দেখা যাওয়া উচিত।
+
+## নিজের কম্পিউটার থেকে
+```bash
+npm install
+npx wrangler login
+npm run cf:dev      # http://127.0.0.1:8787 এ পরীক্ষা
+npm run cf:deploy   # deploy
+```

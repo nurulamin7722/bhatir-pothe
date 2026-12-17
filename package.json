@@ -5,12 +5,17 @@
   "description": "ভাটির পথে: multiplayer bicycle game server",
   "main": "server.js",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "cf:dev": "wrangler dev",
+    "cf:deploy": "wrangler deploy"
   },
   "engines": {
     "node": ">=18"
   },
   "dependencies": {
     "ws": "8.18.0"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
   }
 }

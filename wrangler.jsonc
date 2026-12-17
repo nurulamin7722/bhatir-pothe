@@ -1,10 +1,11 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "bhatir-pothe",
-  "main": "src/worker.js",
+  "main": "cloudflare/src/worker.js",
   "compatibility_date": "2025-11-01",
+  // The game page is index.html in this folder; .assetsignore keeps every other file private.
   "assets": {
-    "directory": "./public",
+    "directory": "./",
     "binding": "ASSETS"
   },
   "durable_objects": {
