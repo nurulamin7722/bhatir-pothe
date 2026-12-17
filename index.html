@@ -34,7 +34,7 @@ button:focus-visible{outline:3px solid var(--tur);outline-offset:3px}
 .chip{border-radius:999px;padding:4px 12px;font-weight:600;font-size:15px;display:flex;gap:6px;align-items:center;white-space:nowrap}
 .chip svg{width:18px;height:18px;flex:none}
 #hearts{color:#ff8a7a;letter-spacing:2px;font-size:17px}
-#tr{display:flex;gap:8px}
+#tr{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
 .ib{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;flex:none}
 .ib svg{width:20px;height:20px}
 #prog{width:100%;display:grid;gap:4px 14px;font-size:13px;font-weight:600;text-shadow:0 1px 4px #000a}
@@ -89,14 +89,14 @@ kbd{font:700 12px/1 system-ui,sans-serif;background:rgba(251,242,220,.92);color:
  #spd{width:108px;padding:5px 10px}#kmh{font-size:26px}#kmh small{font-size:12px}#mapWrap{width:80px;height:80px}
 }
 /* the smallest phones: the board shows name and distance only */
-@media (max-height:480px) and (orientation:landscape) and (max-width:640px){#hud{--mid:150px}#side{flex-direction:column;align-items:flex-end}#toast{font-size:12px;line-height:1.3;padding:5px 8px}#snap,#ferryBtn{font-size:13px;padding-inline:12px}}
+@media (max-height:480px) and (orientation:landscape) and (max-width:640px){#hud{--mid:150px}#side{gap:6px}#spd{width:104px}#mapWrap{width:64px;height:64px}#toast{font-size:12px;line-height:1.3;padding:5px 8px}#snap,#ferryBtn{font-size:13px;padding-inline:12px}}
 @media (max-width:640px){#board{grid-template-columns:minmax(0,auto) auto!important}#board span:nth-child(3n){display:none}}
 /* phone held upright, or a narrow window */
 @media (max-width:640px) and (orientation:portrait){
- #hud{gap:8px;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto auto auto minmax(0,1fr) auto auto;grid-template-areas:"brand tr" "prog prog" "chips chips" "board side" ". ." "toast toast" "bot bot";padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}
+ #hud{gap:8px;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto auto auto minmax(0,1fr) auto auto;grid-template-areas:"tr tr" "prog prog" "chips chips" "board side" ". ." "toast toast" "bot bot";padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}
  #tl,#midc,#right{display:contents}
- #brand{grid-area:brand;font-size:clamp(20px,6.4vw,26px);align-self:center;white-space:nowrap}
- #tr{grid-area:tr;gap:6px}
+ #brand{display:none}
+ #tr{grid-area:tr;gap:6px;flex-wrap:nowrap}
  #prog{grid-area:prog;grid-template-columns:1fr 1fr;grid-template-rows:auto auto;grid-auto-flow:column}
  #chips{grid-area:chips}.chip{font-size:13px;padding:3px 10px;gap:4px}.chip svg{width:15px;height:15px}#hearts{font-size:15px;letter-spacing:1px}
  #board{grid-area:board;justify-self:start;align-self:start;font-size:12px!important;min-width:0!important;gap:1px 10px!important;padding:6px 10px!important}#board span:nth-child(n+16){display:none}
@@ -116,7 +116,19 @@ kbd{font:700 12px/1 system-ui,sans-serif;background:rgba(251,242,220,.92);color:
 .ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px 16px;font-size:15px;margin:0 0 20px;padding:14px 16px;border-radius:14px;background:rgba(251,242,220,.07)}
 .go{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
 .bikes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 18px}
-#home .card{width:min(860px,100%)}
+#home{flex-direction:column;gap:10px}
+#home .card{width:min(460px,100%);flex:none;padding:24px 26px}
+#home h1{font-size:44px}
+#home .lead{margin-bottom:14px}
+#homeBar{display:flex;gap:8px;align-self:flex-end;flex:none}
+#pickLine{margin:0 0 14px;font-size:15px;color:#efe4c6}
+#pickS{background:rgba(9,40,36,.72)}
+#pickS .card{width:min(640px,100%)}
+#pickS.bike .card{width:min(820px,100%)}
+.pickTop{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+.pickTop h2{font-size:32px;margin:0}
+#pickS .maps,#pickS .bikes{margin:0}
+#mapHead{margin:0 0 10px}#mapHead:empty{display:none}
 .maps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 18px}
 .maps .bk svg{max-width:none;border-radius:8px;display:block}
 @media (min-width:640px){.bikes{grid-template-columns:repeat(4,minmax(0,1fr))}}
@@ -168,16 +180,16 @@ kbd{font:700 12px/1 system-ui,sans-serif;background:rgba(251,242,220,.92);color:
 #diary figure{margin:0;border-radius:10px;overflow:hidden;background:#f6ecd2;color:#2a2416;padding:6px 6px 4px;transform:rotate(var(--r));box-shadow:0 4px 10px rgba(0,0,0,.3)}
 #diary img{width:100%;aspect-ratio:8/5;object-fit:cover;display:block;border-radius:6px;background:#334}
 #diary figcaption{font-size:13px;font-weight:600;padding:3px 2px 0;display:flex;justify-content:space-between}
-/* the start button stays in reach while the card scrolls */
-#home .go{position:sticky;bottom:calc(-1*max(24px,env(safe-area-inset-bottom)));z-index:1;margin:0 -30px -26px;padding:12px 30px max(16px,env(safe-area-inset-bottom));background:#0c302b;border-top:1px solid var(--line);border-radius:0 0 21px 21px}
 @media (max-width:640px),(max-height:480px){
  .screen{padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
  .card{padding:18px 16px;border-radius:18px}.card h1{font-size:38px}.card h2{font-size:30px}.lead{font-size:16px;margin-bottom:14px}
- #home .go{bottom:calc(-1*max(10px,env(safe-area-inset-bottom)));margin:0 -16px -18px;padding:10px 16px max(14px,env(safe-area-inset-bottom));border-radius:0 0 17px 17px}
+ #home .card{padding:18px 16px}#home h1{font-size:34px}.pickTop h2{font-size:26px}
  .mp{padding:12px}.stats{grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:8px}.stats b{font-size:22px}.race{font-size:14px;gap:6px 10px}
  #cdNum{font-size:min(160px,38vh)}
 }
 @media (max-width:640px){.go .btn{flex:1 1 auto}}
+/* sideways phone: the start button stays in reach while the card scrolls */
+@media (max-height:480px){#home .go{position:sticky;bottom:calc(-1*max(10px,env(safe-area-inset-bottom)));z-index:1;margin:0 -16px -18px;padding:10px 16px max(14px,env(safe-area-inset-bottom));background:#0c302b;border-top:1px solid var(--line);border-radius:0 0 17px 17px}}
 @media (prefers-reduced-motion:reduce){#flash,#hurt,#toast{transition:none}}
 </style>
 </head>
@@ -210,7 +222,9 @@ kbd{font:700 12px/1 system-ui,sans-serif;background:rgba(251,242,220,.92);color:
  </div>
  <div id="right">
  <div id="tr">
-  <button class="ib glass" id="bSound" aria-label="শব্দ চালু বা বন্ধ (M)" title="শব্দ (M)"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M4 9h4l5-4v14l-5-4H4z"/><path id="sndWave" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button>
+  <button class="ib glass" data-pick="map" aria-label="ম্যাপ বেছে নাও" title="ম্যাপ"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M3 6.5 9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20zM9 4v13.5M15 6.5V20"/></svg></button>
+  <button class="ib glass" data-pick="bike" aria-label="সাইকেল বেছে নাও" title="সাইকেল"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="15.5" r="4"/><circle cx="18.5" cy="15.5" r="4"/><path d="M5.5 15.5 9 8.5h6.5l3 7M9 8.5l3 7 3.5-7M5.5 15.5H12M7.5 8.5h3M15.5 8.5 15 5.5h2.5"/></g></svg></button>
+  <button class="ib glass" id="bSound" aria-label="শব্দ চালু বা বন্ধ (M)" title="শব্দ (M)"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M4 9h4l5-4v14l-5-4H4z"/><path class="sndWave" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button>
   <button class="ib glass" id="bCam" aria-label="ক্যামেরা বদলাও (C)" title="ক্যামেরা (C)"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M3 7h12v10H3zM16 10l5-3v10l-5-3z"/></svg></button>
   <button class="ib glass" id="bHomeHud" aria-label="হোমে ফিরে যাও (H)" title="হোম (H)"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 3 2 11.5h3V20h5.5v-5.5h3V20H19v-8.5h3z"/></svg></button>
   <button class="ib glass" id="bPause" aria-label="বিরতি (Esc)" title="বিরতি (Esc)"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M7 5h3v14H7zM14 5h3v14h-3z"/></svg></button>
@@ -232,30 +246,22 @@ kbd{font:700 12px/1 system-ui,sans-serif;background:rgba(251,242,220,.92);color:
 </div>
 
 <section class="screen" id="home">
+ <div id="homeBar">
+  <button class="ib glass" data-pick="map" aria-label="ম্যাপ বেছে নাও" title="ম্যাপ"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M3 6.5 9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20zM9 4v13.5M15 6.5V20"/></svg></button>
+  <button class="ib glass" data-pick="bike" aria-label="সাইকেল বেছে নাও" title="সাইকেল"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="15.5" r="4"/><circle cx="18.5" cy="15.5" r="4"/><path d="M5.5 15.5 9 8.5h6.5l3 7M9 8.5l3 7 3.5-7M5.5 15.5H12M7.5 8.5h3M15.5 8.5 15 5.5h2.5"/></g></svg></button>
+  <button class="ib glass" id="bSoundHome" aria-label="শব্দ চালু বা বন্ধ (M)" title="শব্দ (M)"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M4 9h4l5-4v14l-5-4H4z"/><path class="sndWave" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button>
+ </div>
  <div class="card">
   <h1>ভাটির পথে</h1>
-  <p class="lead" id="homeLead">বিকেলের ভাটায় বাদাবনের মাটির বাঁধ ধরে সাইকেল চালাও। গুঁড়ি আর শ্বাসমূল টপকে, মধুর হাঁড়ি কুড়িয়ে, হরিণ-কুমির-মাছরাঙার ছবি তুলে জোয়ার আসার আগেই গ্রামের ঘাটে পৌঁছাও।</p>
-  <div class="ctl onlyTouch"><span><b>◀ ▶</b> বাঁয়ে-ডানে। <b>চালাও</b> চেপে ধরে প্যাডেল, <b>ব্রেক</b> থামতে, <b>লাফ</b> গুঁড়ি টপকাতে। প্রাণী কাছে এলে হলুদ <b>ছবি তোলো</b> বোতাম চাপো।</span></div>
-  <div class="ctl noTouch">
-   <span><kbd>W</kbd>প্যাডেল · <kbd>S</kbd>ব্রেক</span>
-   <span><kbd>A</kbd><kbd>D</kbd>বাঁয়ে-ডানে</span>
-   <span><kbd>Space</kbd>লাফ</span>
-   <span><kbd>F</kbd>প্রাণীর ছবি</span>
-   <span><kbd>Shift</kbd>জোরে চালাও</span>
-   <span><kbd>K</kbd>ক্রুজ · <kbd>B</kbd>ঘণ্টা</span>
-   <span><kbd>E</kbd>ফেরি ছাড়ো</span>
-  </div>
+  <p class="lead" id="homeLead"></p>
   <div class="mp" id="mp">
    <div class="mpTop"><span class="dot off" id="mpDot"></span><b id="onlineN">অনলাইনে কারা আছে দেখা হচ্ছে…</b></div>
    <label>তোমার নাম <input id="nick" maxlength="16" autocomplete="nickname" spellcheck="false"></label>
-   <p class="muted" id="roomInfo" style="margin:0">একই ম্যাপের সবাই একসাথে চালায়, একে অপরকে দেখা যায়। শুধু বন্ধুদের নিয়ে খেলতে রুম বানাও।</p>
+   <p class="muted" id="roomInfo" style="margin:0">একই ম্যাপের সবাই একসাথে চালায়। শুধু বন্ধুদের নিয়ে খেলতে রুম বানাও।</p>
    <div class="mpRow"><button class="btn alt" id="bRoom">বন্ধুদের রুম বানাও</button><button class="btn" id="bRace" hidden>সবাইকে নিয়ে রেস শুরু</button><button class="btn alt" id="bLeave" hidden>রুম ছেড়ে সবার সাথে খেলো</button></div>
    <div class="mpRow" id="linkRow" hidden><input id="roomLink" readonly aria-label="রুমের লিঙ্ক"><button class="btn alt" id="bCopy">লিঙ্ক কপি</button></div>
   </div>
-  <div class="muted" style="margin-bottom:6px" id="mapHead">ম্যাপ বেছে নাও</div>
-  <div class="maps" id="maps"></div>
-  <div class="muted" style="margin-bottom:6px">সাইকেল বেছে নাও</div>
-  <div class="bikes" id="bikes"></div>
+  <p id="pickLine"></p>
   <div class="go">
    <button class="btn" id="bStart" disabled>বন সাজানো হচ্ছে…</button>
    <button class="btn alt" id="bResume" hidden>যেখানে ছিলে সেখান থেকে</button>
@@ -268,6 +274,16 @@ kbd{font:700 12px/1 system-ui,sans-serif;background:rgba(251,242,220,.92);color:
  <div class="card">
   <h2>একটু জিরিয়ে নাও</h2>
   <p class="lead" id="pauseInfo"></p>
+  <div class="ctl onlyTouch"><span><b>◀ ▶</b> বাঁয়ে-ডানে। <b>চালাও</b> চেপে ধরে প্যাডেল, <b>ব্রেক</b> থামতে, <b>লাফ</b> গুঁড়ি টপকাতে। প্রাণী কাছে এলে হলুদ <b>ছবি তোলো</b> বোতাম চাপো।</span></div>
+  <div class="ctl noTouch">
+   <span><kbd>W</kbd>প্যাডেল · <kbd>S</kbd>ব্রেক</span>
+   <span><kbd>A</kbd><kbd>D</kbd>বাঁয়ে-ডানে</span>
+   <span><kbd>Space</kbd>লাফ</span>
+   <span><kbd>F</kbd>প্রাণীর ছবি</span>
+   <span><kbd>Shift</kbd>জোরে চালাও</span>
+   <span><kbd>K</kbd>ক্রুজ · <kbd>B</kbd>ঘণ্টা</span>
+   <span><kbd>E</kbd>ফেরি ছাড়ো</span>
+  </div>
   <div class="go"><button class="btn" id="bCont">আবার চলি</button><button class="btn alt" id="bRestart">নতুন করে শুরু</button><button class="btn alt" id="bGoHome">হোমে ফিরে যাও</button></div>
  </div>
 </section>
@@ -280,7 +296,16 @@ kbd{font:700 12px/1 system-ui,sans-serif;background:rgba(251,242,220,.92);color:
   <div id="raceBox" hidden><div class="muted" style="margin-bottom:8px">রেসের ফল</div><div class="race" id="raceList"></div></div>
   <div id="diaryHead" class="muted" style="margin-bottom:8px">বন ডায়েরি</div>
   <div id="diary"></div>
-  <div class="go"><button class="btn" id="bAgain">আবার চালাও</button><button class="btn" id="bRace2" hidden>নতুন রেস শুরু</button><button class="btn alt" id="bHome">সাইকেল বদলাও</button><span class="muted" id="endBest"></span></div>
+  <div class="go"><button class="btn" id="bAgain">আবার চালাও</button><button class="btn" id="bRace2" hidden>নতুন রেস শুরু</button><button class="btn alt" data-pick="bike">সাইকেল বদলাও</button><button class="btn alt" id="bHome">হোমে ফিরে যাও</button><span class="muted" id="endBest"></span></div>
+ </div>
+</section>
+
+<section class="screen" id="pickS" role="dialog" aria-modal="true" aria-labelledby="pickT" hidden>
+ <div class="card">
+  <div class="pickTop"><h2 id="pickT"></h2><button class="ib glass" id="bPickX" aria-label="বন্ধ করো" title="বন্ধ করো (Esc)"><svg viewBox="0 0 24 24" aria-hidden="true"><path stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <p class="muted" id="mapHead"></p>
+  <div class="maps" id="maps"></div>
+  <div class="bikes" id="bikes"></div>
  </div>
 </section>
 
@@ -299,13 +324,13 @@ const MAPS=[
  {name:'বাদাবনের বাঁধ',tag:'শ্বাসমূল, কুমির আর বাঘের বন',seed:20261217,fogA:0xeacf9a,fogB:0xe39a6c,fog:[35,210],top:0x8fbfd2,hor:0xf6dcab,sunHue:.1,water:0x557f86,wave:.85,
   gaps:[.34,.68],riv:[[.12,.24,1],[.46,.58,-1],[.78,.9,1]],star:'tiger',ghat:'গ্রামের ঘাট',pot:'মধুর হাঁড়ি',tide:'জোয়ার',tideUp:'জোয়ার উঠছে',
   pool:['deer','croc','king','heron','monkey','lizard','otter','deer','king','heron','croc','monkey','deer','lizard','otter','heron','king','deer','monkey','croc','otter','king','heron','lizard'],
-  lead:'বিকেলের ভাটায় বাদাবনের মাটির বাঁধ ধরে সাইকেল চালাও। গুঁড়ি আর শ্বাসমূল টপকে, মধুর হাঁড়ি কুড়িয়ে, হরিণ-কুমির-মাছরাঙার ছবি তুলে জোয়ার আসার আগেই গ্রামের ঘাটে পৌঁছাও।',
+  lead:'গুঁড়ি আর শ্বাসমূল টপকাও, মধু কুড়াও, প্রাণীর ছবি তোলো। জোয়ার আসার আগেই ঘাটে পৌঁছাও।',
   intro:'বাঁধের দুই পাশে মাটি ফুঁড়ে ওঠা কাঠির মতো শিকড়গুলো <b>শ্বাসমূল</b>, কাদায় গাছ এভাবেই শ্বাস নেয়।',
   block:'সামনে শিকড়ের জট! পাশ কাটাও (<b>A</b>/<b>D</b>) বা লাফাও।',ouch:'উফ! গুঁড়ি বা শিকড় দেখলে <b>Space</b> দিয়ে লাফাও, নয়তো পাশ কাটাও।'},
  {name:'হাওরের গ্রাম',tag:'পথের পাশে বাড়ি, ধানখেত, শাপলা আর বড় ঢেউ',seed:71942,fogA:0xcfe6ea,fogB:0xf0cfa2,fog:[50,255],top:0x4f9fd6,hor:0xdcf0f2,sunHue:.13,water:0x2f7cae,wave:1.15,
   gaps:[.29,.73],riv:[[.09,.19,-1],[.42,.55,1],[.82,.92,-1]],star:'dolphin',ghat:'হাওরের ঘাট',pot:'রসের হাঁড়ি',tide:'পানি',tideUp:'পানি বাড়ছে',
   pool:['cow','duck','king','heron','goat','lizard','otter','cow','duck','heron','goat','king','cow','duck','otter','heron','goat','king','duck','cow','lizard','heron','goat','duck'],
-  lead:'সকালের আলোয় হাওরের মাঝখানের গ্রামের পথ ধরে সাইকেল চালাও। দুই পাশে টিনের ঘর, ধানখেত আর শাপলা। খড়ের আঁটি টপকে, রসের হাঁড়ি কুড়িয়ে, হাঁস-গরু-শুশুকের ছবি তুলে পানি বাড়ার আগেই ঘাটে পৌঁছাও।',
+  lead:'খড়ের আঁটি টপকাও, রসের হাঁড়ি কুড়াও, প্রাণীর ছবি তোলো। পানি বাড়ার আগেই ঘাটে পৌঁছাও।',
   intro:'বর্ষায় হাওরের গ্রামগুলো দ্বীপের মতো ভাসে, তাই বাড়িগুলো উঁচু মাটির <b>ভিটা</b>র উপর বানানো। পানিতে চোখ রাখো, মাছ লাফাচ্ছে!',
   block:'সামনে খড়ের আঁটি! পাশ কাটাও (<b>A</b>/<b>D</b>) বা লাফাও।',ouch:'উফ! গুঁড়ি বা খড়ের আঁটি দেখলে <b>Space</b> দিয়ে লাফাও, নয়তো পাশ কাটাও।'}];
 const hashCode=()=>{const m=/^#room-([a-z0-9]{4,16})$/.exec(location.hash);return m?m[1]:null};
@@ -998,8 +1023,9 @@ function drawMini(){const W=mm.width,c=W/2;at(G.s,tmp2);mx.clearRect(0,0,W,W);mx
 
 /* ---------- input ---------- */
 const KM={KeyW:'w',ArrowUp:'w',KeyS:'s',ArrowDown:'s',KeyA:'a',ArrowLeft:'a',KeyD:'d',ArrowRight:'d',Space:'space',ShiftLeft:'shift',ShiftRight:'shift'};
-addEventListener('keydown',e=>{if(e.target&&/^(INPUT|TEXTAREA)$/.test(e.target.tagName))return;const k=KM[e.code];if(k){keys[k]=true;if(G.run)e.preventDefault()}
+addEventListener('keydown',e=>{if(e.target&&/^(INPUT|TEXTAREA)$/.test(e.target.tagName))return;const k=KM[e.code];if(k&&$('pickS').hidden){keys[k]=true;if(G.run)e.preventDefault()}
  if(e.repeat)return;
+ if(!$('pickS').hidden){if(e.code==='Escape')closePick();return}
  if(e.code==='Space'&&G.run)jump();
  if(e.code==='KeyF')snap();
  if(e.code==='KeyE')ferryGo();
@@ -1015,30 +1041,41 @@ document.querySelectorAll('.pad button').forEach(b=>{const k=b.dataset.k;
  const on=e=>{e.preventDefault();keys[k]=true;b.classList.add('on');if(k==='space')jump();try{b.setPointerCapture(e.pointerId)}catch(_){}},off=()=>{keys[k]=false;b.classList.remove('on')};
  b.addEventListener('contextmenu',e=>e.preventDefault());b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off);b.addEventListener('lostpointercapture',off)});
 $('snap').addEventListener('click',snap);$('ferryBtn').addEventListener('click',ferryGo);
-$('bCam').addEventListener('click',cycleCam);$('bSound').addEventListener('click',toggleSound);$('bPause').addEventListener('click',()=>setPause(true));
+$('bCam').addEventListener('click',cycleCam);$('bSound').addEventListener('click',toggleSound);$('bSoundHome').addEventListener('click',toggleSound);$('bPause').addEventListener('click',()=>setPause(true));
 $('bCont').addEventListener('click',()=>setPause(false));$('bRestart').addEventListener('click',()=>{$('pauseS').hidden=true;start()});
 $('bAgain').addEventListener('click',()=>start());
-function goHome(){reset();G.raceId=null;G.lockUntil=0;$('cd').hidden=true;$('raceChip').hidden=true;$('hud').hidden=true;$('pauseS').hidden=true;$('endS').hidden=true;$('home').hidden=false;renderBikes();$('bStart').focus({preventScroll:true});$('home').scrollTop=0}
+function goHome(){$('pickS').hidden=true;reset();G.raceId=null;G.lockUntil=0;$('cd').hidden=true;$('raceChip').hidden=true;$('hud').hidden=true;$('pauseS').hidden=true;$('endS').hidden=true;$('home').hidden=false;renderBikes();$('bStart').focus({preventScroll:true});$('home').scrollTop=0}
 $('bHome').addEventListener('click',goHome);$('bHomeHud').addEventListener('click',goHome);$('bGoHome').addEventListener('click',goHome);
 const vmax=a=>(-.22+Math.sqrt(.0484+.12*a))/.06;
 function bikeSvg(B){const c=B.col===0x22272a?'#9aa7ad':'#'+B.col.toString(16).padStart(6,'0'),w=Math.max(2,B.tyre*70).toFixed(1);
  return `<svg viewBox="0 0 120 70" aria-hidden="true"><g fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="28" cy="48" r="17" stroke="#fbf2dc" stroke-width="${w}"/><circle cx="92" cy="48" r="17" stroke="#fbf2dc" stroke-width="${w}"/><path d="M28 48L50 48L42 24Z M50 48L80 22 M42 24L80 22 M80 22L92 48 M42 24L42 18 M80 22L78 14L88 12" stroke="${c}" stroke-width="4"/><path d="M35 17H49" stroke="#2a1d10" stroke-width="4"/>${B.basket?'<rect x="84" y="15" width="14" height="9" rx="2" fill="#b48a4a"/>':''}</g></svg>`}
 function renderBikes(){$('bikes').innerHTML=BIKES.map((B,i)=>{const lock=B.need>best,rows=[['গতি',vmax(B.spr)/vmax(9.2)],['লাফ',B.jump/6.3],['কাদা-পানি',B.mud/.85],['জীবন',B.hearts/4]];
  return `<button class="bk${i===sel?' on':''}" data-i="${i}"${lock?' disabled':''} aria-pressed="${i===sel}">${bikeSvg(B)}<b>${B.name}</b><span class="tg">${lock?'সেরা স্কোর '+bn(B.need)+' হলে খুলবে':B.tag}</span><span class="st">${rows.map(([n,v])=>`<span>${n}</span><i><em style="width:${Math.round(v*100)}%"></em></i>`).join('')}</span></button>`}).join('')}
-$('bikes').addEventListener('click',e=>{const b=e.target.closest('.bk');if(!b||b.disabled)return;sel=+b.dataset.i;try{localStorage.setItem('bhatir-bike',sel)}catch(_){}applyBike();renderBikes();reset()});
+$('bikes').addEventListener('click',e=>{const b=e.target.closest('.bk');if(!b||b.disabled)return;sel=+b.dataset.i;try{localStorage.setItem('bhatir-bike',sel)}catch(_){}applyBike();renderBikes();showPick();
+ if(G.run||G.over){G.maxH=BIKES[sel].hearts;G.hearts=Math.min(G.hearts,G.maxH)}else reset();closePick()});
 renderBikes();
 const MAP_ART=['<rect width="200" height="70" fill="#f0cf96"/><circle cx="150" cy="22" r="9" fill="#fff1c2"/><path d="M0 46Q20 22 42 40Q62 18 84 40Q108 20 130 40Q158 24 200 44V70H0Z" fill="#3d6b33"/><path d="M0 54H200V70H0Z" fill="#557f86"/><path d="M70 70L96 46H104L130 70Z" fill="#8a6e4c"/><path d="M20 54V36M52 54V34M150 54V36M180 54V38" stroke="#584331" stroke-width="3"/>',
  '<rect width="200" height="70" fill="#a9d6ea"/><path d="M20 16q8-9 16 0q10-4 12 4H12q2-5 8-4Z" fill="#fff"/><path d="M0 46H200V70H0Z" fill="#3f88a6"/><path d="M8 58q6-5 12 0t12 0M150 62q6-5 12 0t12 0" stroke="#e9f4f1" stroke-width="2" fill="none"/><path d="M78 70L97 44H105L128 70Z" fill="#9a7d56"/><path d="M34 46V32H66V46Z" fill="#6fa3b5"/><path d="M28 33L50 19L72 33Z" fill="#9c4a34"/><path d="M47 46V37H54V46Z" fill="#c8302c"/><path d="M136 46V33H166V46Z" fill="#d9b25a"/><path d="M130 34L151 21L172 34Z" fill="#b9c0c2"/><path d="M184 48Q186 30 182 18M182 18q-10-5-14 3M182 18q10-6 15 2M182 18q-3-9-10-9M182 18q4-9 12-7" stroke="#2f6a2a" stroke-width="3" fill="none"/>'];
-function renderMaps(){const inR=!!MP.code;$('mapHead').textContent=inR?'ম্যাপ (রুমে থাকলে বদলানো যায় না, রুম ছেড়ে বদলাও)':'ম্যাপ বেছে নাও';
+/* map and bicycle picker: opened from the icons, pauses a ride while it is open */
+const showPick=()=>{$('pickLine').textContent=MAP.name+' · '+BIKES[sel].name};
+let pickHeld=false,pickFrom=null;
+function openPick(kind,from){const bike=kind==='bike';if(G.lockUntil>Date.now())return;pickHeld=G.run&&!G.paused&&!G.over;if(pickHeld)G.paused=true;pickFrom=from;
+ if(bike)renderBikes();else renderMaps();$('mapHead').hidden=$('maps').hidden=bike;$('bikes').hidden=!bike;$('pickS').classList.toggle('bike',bike);
+ $('pickT').textContent=bike?'সাইকেল বেছে নাও':'ম্যাপ বেছে নাও';$('pickS').hidden=false;$('pickS').scrollTop=0;const on=$(bike?'bikes':'maps').querySelector('.on');on&&on.focus({preventScroll:true})}
+function closePick(){if($('pickS').hidden)return;$('pickS').hidden=true;
+ if(pickHeld&&$('pauseS').hidden){G.paused=false;canvas.focus()}else if(pickFrom)pickFrom.focus({preventScroll:true});pickHeld=false}
+document.querySelectorAll('[data-pick]').forEach(b=>b.addEventListener('click',()=>openPick(b.dataset.pick,b)));
+$('bPickX').addEventListener('click',closePick);$('pickS').addEventListener('click',e=>{if(e.target===$('pickS'))closePick()});
+function renderMaps(){const inR=!!MP.code;$('mapHead').textContent=inR?'রুমে থাকলে ম্যাপ বদলানো যায় না। আগে রুম ছাড়ো।':G.run?'ম্যাপ বদলালে এখনকার যাত্রা শেষ হয়ে যাবে।':'';showPick();
  $('maps').innerHTML=MAPS.map((m,i)=>`<button class="bk${i===MI?' on':''}" data-i="${i}"${inR&&i!==MI?' disabled':''} aria-pressed="${i===MI}"><svg viewBox="0 0 200 70" aria-hidden="true">${MAP_ART[i]}</svg><b>${m.name}</b><span class="tg">${m.tag}</span></button>`).join('')}
-$('maps').addEventListener('click',e=>{const b=e.target.closest('.bk');if(!b||b.disabled||+b.dataset.i===MI)return;b.querySelector('b').textContent='ম্যাপ সাজানো হচ্ছে…';goMap(+b.dataset.i)});
+$('maps').addEventListener('click',e=>{const b=e.target.closest('.bk');if(!b||b.disabled)return;if(+b.dataset.i===MI){closePick();return}b.querySelector('b').textContent='ম্যাপ সাজানো হচ্ছে…';goMap(+b.dataset.i)});
 function ferryGo(){if(!G.run||G.paused||G.over)return;const g=GAPS.find(g=>g.state==='dock'&&G.s>g.a+.8&&G.s<g.b);if(!g)return;
  if(shipNear(g)){g.want=1;toast('জাহাজ পার হচ্ছে, ফেরি একটু পরে ছাড়বে।',2.5)}else depart(g)}
 function depart(g){g.state='go';g.t=0;g.want=0;g.rel=G.s-g.pos;G.v=0;G.cruise=false;play('horn');toast('ফেরি ছাড়ল! মাঝি ওপারে নামিয়ে দেবেন।',3)}
 $('bStart').addEventListener('click',()=>start());
 $('bResume').addEventListener('click',()=>start(saved));
 function cycleCam(){camMode=(camMode+1)%CAMS.length}
-function toggleSound(){sfxOn=!sfxOn;if(master)master.gain.value=sfxOn?.8:0;$('sndWave').style.opacity=sfxOn?1:.15}
+function toggleSound(){sfxOn=!sfxOn;if(master)master.gain.value=sfxOn?.8:0;document.querySelectorAll('.sndWave').forEach(w=>w.style.opacity=sfxOn?1:.15)}
 function setPause(p){G.paused=p;$('pauseS').hidden=!p;if(p){$('pauseInfo').textContent=`এ পর্যন্ত ${bn((G.s/1000).toFixed(2))} কিমি এসেছ, ${bn(G.shots.length)}টি ছবি আর ${bn(G.honey)}টি ${MAP.pot}। ${MAP.tide} ${bn(Math.round(G.tide*100))}%।`;$('bCont').focus()}else canvas.focus()}
 function jump(){if(!G.run||G.paused||G.over||GAPS.some(g=>g.state==='go'))return;if(G.y<=.001&&G.vy<=0){G.vy=BIKES[sel].jump;play('jump')}}
 
@@ -1057,7 +1094,7 @@ function start(from){initAudio();if(from&&BIKES[from.bike]&&BIKES[from.bike].nee
  if(from){G.s=clamp(from.s||6,6,FIN-20);G.hearts=clamp(from.hearts|0,1,G.maxH);for(const g of GAPS){if(G.s>g.a-3&&G.s<g.b+5)G.s=g.a-4;if(G.s>=g.b+5){g.state='done';g.pos=g.b-4.7}}G.honey=from.honey|0;G.score=from.score|0;G.tide=clamp(from.tide||0,0,.98);G.time=from.time||0;
   for(const h of honey)if(h.s<G.s){h.got=true;h.g.visible=false}for(const o of obs)if(o.s<G.s)o.hit=true;
   (from.shot||[]).forEach(i=>{const a=animals[i];if(a){a.shot=true;G.shots.push({name:a.name,pts:a.pts,img:''})}})}
- saved=null;G.run=true;$('home').hidden=true;$('endS').hidden=true;$('pauseS').hidden=true;$('hud').hidden=false;canvas.focus();
+ saved=null;G.run=true;$('pickS').hidden=true;$('home').hidden=true;$('endS').hidden=true;$('pauseS').hidden=true;$('hud').hidden=false;canvas.focus();
  snapCam=true;toast(from?'আবার পথে ফেরা হলো।':MAP.intro,5)}
 function finish(won){G.over=true;G.run=false;G.cruise=false;if(G.raceId){G.fin={id:G.raceId,t:won?+G.time.toFixed(1):null}}$('raceChip').hidden=true;
  const tideBonus=won?Math.round((1-G.tide)*300):0,heartBonus=won?G.hearts*50:0;G.score+=tideBonus+heartBonus;
@@ -1195,7 +1232,7 @@ function updCounts(){if(!MP.ok)return;const all=Math.max(1,viewers(MP.lobby)),in
  $('onlineN').textContent=`অনলাইনে ${bn(all)} জন`+(MP.room?` · তোমার রুমে ${bn(inR)} জন`:'');
  $('onChip').hidden=false;setT('onN',MP.room?`রুমে ${bn(inR)} · অনলাইনে ${bn(all)}`:`অনলাইনে ${bn(all)} জন`)}
 function renderMp(){const c=MP.code;renderMaps();$('bRace').hidden=$('bRace2').hidden=!c;$('bRoom').hidden=!!c;$('bLeave').hidden=!c;$('linkRow').hidden=!c;
- $('roomInfo').textContent=c?`তুমি এখন "${c}" রুমে। এই লিঙ্ক বন্ধুদের পাঠাও: যারা খুলবে তারা তোমার সাথে একই ম্যাপে চালাবে। সবাই এলে "রেস শুরু" চাপো, সবার পর্দায় একসাথে কাউন্টডাউন হবে।${SELF_HOSTED?'':' লিঙ্ক খুলতে তাদের claude.ai-তে এই গেম দেখার অনুমতি লাগবে।'}`:'একই ম্যাপের সবাই একসাথে চালায়, একে অপরকে দেখা যায়। শুধু বন্ধুদের নিয়ে খেলতে রুম বানাও।';
+ $('roomInfo').textContent=c?`তুমি এখন "${c}" রুমে। এই লিঙ্ক বন্ধুদের পাঠাও: যারা খুলবে তারা তোমার সাথে একই ম্যাপে চালাবে। সবাই এলে "রেস শুরু" চাপো, সবার পর্দায় একসাথে কাউন্টডাউন হবে।${SELF_HOSTED?'':' লিঙ্ক খুলতে তাদের claude.ai-তে এই গেম দেখার অনুমতি লাগবে।'}`:'একই ম্যাপের সবাই একসাথে চালায়। শুধু বন্ধুদের নিয়ে খেলতে রুম বানাও।';
  if(c)$('roomLink').value=SHARE_BASE+'#room-'+c;$('bCopy').textContent='লিঙ্ক কপি'}
 function clearGhosts(){for(const g of MP.ghosts.values())dropGhost(g);MP.ghosts.clear()}
 async function joinRoom(code){if(!MP.ok||MP.code===code)return;if(codeMap(code)!==MI){goMap(codeMap(code),'room-'+code);return}await leaveRoom(true);
