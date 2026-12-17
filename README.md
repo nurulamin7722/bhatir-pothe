@@ -77,3 +77,17 @@ npx wrangler login
 npm run cf:dev      # http://127.0.0.1:8787 এ পরীক্ষা
 npm run cf:deploy   # deploy
 ```
+
+## নীলফামারী ম্যাপ
+
+`nilphamari.html` আলাদা একটা পাতা: কালীতলা ব্রিজের চারপাশে প্রায় ২.৫ কিমি, আসল রাস্তা আর বাড়ির নকশা দিয়ে, যেদিকে খুশি চালানো যায়। তথ্য থাকে `nilphamari.json` ফাইলে। এই ম্যাপের রুম কোড `0` দিয়ে শুরু হয়।
+
+জায়গা, দোকান বা নাম বদলাতে `tools/nilphamari-places.txt` ঠিক করে আবার বানাও:
+
+```
+python3 tools/build-nilphamari.py extract.json buildings.json nilphamari.json
+```
+
+`extract.json` (OpenStreetMap) আর `buildings.json` (Overture Maps) কীভাবে নামাতে হয়, তা `tools/build-nilphamari.py` ফাইলের শুরুতে লেখা আছে।
+
+ম্যাপের তথ্য © OpenStreetMap contributors, Overture Maps Foundation (Microsoft, Google Open Buildings), ODbL লাইসেন্স। পাতার ভেতরের এই ক্রেডিট সরানো যাবে না।

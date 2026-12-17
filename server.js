@@ -8,7 +8,13 @@ const crypto = require('crypto');
 const { WebSocketServer } = require('ws');
 
 const PORT = Number(process.env.PORT) || 3000;
-const INDEX = path.join(__dirname, 'index.html');
+// The only files served, by URL.
+const HTML = 'text/html; charset=utf-8';
+const FILES = {
+  '/': ['index.html', HTML], '/index.html': ['index.html', HTML],
+  '/nilphamari': ['nilphamari.html', HTML], '/nilphamari.html': ['nilphamari.html', HTML],
+  '/nilphamari.json': ['nilphamari.json', 'application/json; charset=utf-8'],
+};
 const MAX_PRESENCE = 4096;      // bytes of JSON per presence object
 const MAX_MSGS_PER_SEC = 60;    // per connection
 const ROOM_RE = /^[a-z0-9][a-z0-9_.-]{0,47}$/;
@@ -17,10 +23,11 @@ const KEY_RE = /^[a-z][a-z0-9_]{0,15}$/;
 const server = http.createServer((req, res) => {
   const url = (req.url || '/').split('?')[0];
   if (url === '/health') { res.writeHead(200, { 'content-type': 'text/plain' }); res.end('ok'); return; }
-  if (url !== '/' && url !== '/index.html') { res.writeHead(404, { 'content-type': 'text/plain' }); res.end('Not found'); return; }
-  fs.readFile(INDEX, (err, data) => {
-    if (err) { res.writeHead(500); res.end('index.html missing'); return; }
-    res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' });
+  const file = Object.hasOwn(FILES, url) ? FILES[url] : null;
+  if (!file) { res.writeHead(404, { 'content-type': 'text/plain' }); res.end('Not found'); return; }
+  fs.readFile(path.join(__dirname, file[0]), (err, data) => {
+    if (err) { res.writeHead(500); res.end(file[0] + ' missing'); return; }
+    res.writeHead(200, { 'content-type': file[1], 'cache-control': 'no-cache' });
     res.end(data);
   });
 });

@@ -128,6 +128,7 @@ kbd{font:700 12px/1 system-ui,sans-serif;background:rgba(251,242,220,.92);color:
 .pickTop{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
 .pickTop h2{font-size:32px;margin:0}
 #pickS .maps,#pickS .bikes{margin:0}
+#pickS .maps{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
 #mapHead{margin:0 0 10px}#mapHead:empty{display:none}
 .maps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 18px}
 .maps .bk svg{max-width:none;border-radius:8px;display:block}
@@ -334,11 +335,14 @@ const MAPS=[
   intro:'বর্ষায় হাওরের গ্রামগুলো দ্বীপের মতো ভাসে, তাই বাড়িগুলো উঁচু মাটির <b>ভিটা</b>র উপর বানানো। পানিতে চোখ রাখো, মাছ লাফাচ্ছে!',
   block:'সামনে খড়ের আঁটি! পাশ কাটাও (<b>A</b>/<b>D</b>) বা লাফাও।',ouch:'উফ! গুঁড়ি বা খড়ের আঁটি দেখলে <b>Space</b> দিয়ে লাফাও, নয়তো পাশ কাটাও।'}];
 const hashCode=()=>{const m=/^#room-([a-z0-9]{4,16})$/.exec(location.hash);return m?m[1]:null};
-const codeMap=c=>c[0]==='1'?1:0;
+const codeMap=c=>c[0]==='1'?1:c[0]==='0'?2:0;
+/* map 2, Nilphamari, is a free-roaming world with its own page; its room codes start with 0 */
+const NILPHAMARI={name:'নীলফামারী',tag:'আসল রাস্তার ম্যাপ, কালীতলা ব্রিজ থেকে যেদিকে খুশি'};
+{const c=hashCode();if(c&&codeMap(c)===2){location.replace('nilphamari.html'+location.hash);throw new Error('moving to the Nilphamari page')}}
 const MI=(()=>{const c=hashCode();if(c)return codeMap(c);const h=/^#map-([01])$/.exec(location.hash);if(h)return +h[1];try{return localStorage.getItem('bhatir-map')==='1'?1:0}catch(e){return 0}})();
 const MAP=MAPS[MI],HAOR=MI===1;
 try{localStorage.setItem('bhatir-map',MI)}catch(e){}
-function goMap(i,hash){try{localStorage.setItem('bhatir-map',i)}catch(e){}location.hash=hash||'map-'+i;location.reload()}
+function goMap(i,hash){if(i===2){location.href='nilphamari.html'+(hash?'#'+hash:'');return}try{localStorage.setItem('bhatir-map',i)}catch(e){}location.hash=hash||'map-'+i;location.reload()}
 $('homeLead').textContent=MAP.lead;$('potChip').title=MAP.pot;$('tideLbl').textContent=MAP.tideUp;
 let seed=MAP.seed;
 const R=()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
@@ -1055,7 +1059,8 @@ $('bikes').addEventListener('click',e=>{const b=e.target.closest('.bk');if(!b||b
  if(G.run||G.over){G.maxH=BIKES[sel].hearts;G.hearts=Math.min(G.hearts,G.maxH)}else reset();closePick()});
 renderBikes();
 const MAP_ART=['<rect width="200" height="70" fill="#f0cf96"/><circle cx="150" cy="22" r="9" fill="#fff1c2"/><path d="M0 46Q20 22 42 40Q62 18 84 40Q108 20 130 40Q158 24 200 44V70H0Z" fill="#3d6b33"/><path d="M0 54H200V70H0Z" fill="#557f86"/><path d="M70 70L96 46H104L130 70Z" fill="#8a6e4c"/><path d="M20 54V36M52 54V34M150 54V36M180 54V38" stroke="#584331" stroke-width="3"/>',
- '<rect width="200" height="70" fill="#a9d6ea"/><path d="M20 16q8-9 16 0q10-4 12 4H12q2-5 8-4Z" fill="#fff"/><path d="M0 46H200V70H0Z" fill="#3f88a6"/><path d="M8 58q6-5 12 0t12 0M150 62q6-5 12 0t12 0" stroke="#e9f4f1" stroke-width="2" fill="none"/><path d="M78 70L97 44H105L128 70Z" fill="#9a7d56"/><path d="M34 46V32H66V46Z" fill="#6fa3b5"/><path d="M28 33L50 19L72 33Z" fill="#9c4a34"/><path d="M47 46V37H54V46Z" fill="#c8302c"/><path d="M136 46V33H166V46Z" fill="#d9b25a"/><path d="M130 34L151 21L172 34Z" fill="#b9c0c2"/><path d="M184 48Q186 30 182 18M182 18q-10-5-14 3M182 18q10-6 15 2M182 18q-3-9-10-9M182 18q4-9 12-7" stroke="#2f6a2a" stroke-width="3" fill="none"/>'];
+ '<rect width="200" height="70" fill="#a9d6ea"/><path d="M20 16q8-9 16 0q10-4 12 4H12q2-5 8-4Z" fill="#fff"/><path d="M0 46H200V70H0Z" fill="#3f88a6"/><path d="M8 58q6-5 12 0t12 0M150 62q6-5 12 0t12 0" stroke="#e9f4f1" stroke-width="2" fill="none"/><path d="M78 70L97 44H105L128 70Z" fill="#9a7d56"/><path d="M34 46V32H66V46Z" fill="#6fa3b5"/><path d="M28 33L50 19L72 33Z" fill="#9c4a34"/><path d="M47 46V37H54V46Z" fill="#c8302c"/><path d="M136 46V33H166V46Z" fill="#d9b25a"/><path d="M130 34L151 21L172 34Z" fill="#b9c0c2"/><path d="M184 48Q186 30 182 18M182 18q-10-5-14 3M182 18q10-6 15 2M182 18q-3-9-10-9M182 18q4-9 12-7" stroke="#2f6a2a" stroke-width="3" fill="none"/>',
+ '<rect width="200" height="70" fill="#4d7a45"/><path d="M0 8Q60 30 96 34T200 62" stroke="#5fb3c9" stroke-width="8" fill="none"/><g fill="none" stroke-linecap="round"><path d="M30 0L52 26L20 52M52 26L96 12L150 24L200 10M96 12L90 0M150 24L166 70M20 52L70 66M120 58L166 52" stroke="#f6ecd0" stroke-width="2.5"/><path d="M118 70L112 44L100 28L60 0" stroke="#f2b632" stroke-width="5"/></g><circle cx="106" cy="36" r="6" fill="#d8322e" stroke="#fff" stroke-width="2"/><g fill="#c98f74"><path d="M66 12h7v6h-7zM78 18h6v6h-6zM124 34h7v6h-7zM34 36h7v6h-7z"/></g>'];
 /* map and bicycle picker: opened from the icons, pauses a ride while it is open */
 const showPick=()=>{$('pickLine').textContent=MAP.name+' · '+BIKES[sel].name};
 let pickHeld=false,pickFrom=null;
@@ -1067,7 +1072,7 @@ function closePick(){if($('pickS').hidden)return;$('pickS').hidden=true;
 document.querySelectorAll('[data-pick]').forEach(b=>b.addEventListener('click',()=>openPick(b.dataset.pick,b)));
 $('bPickX').addEventListener('click',closePick);$('pickS').addEventListener('click',e=>{if(e.target===$('pickS'))closePick()});
 function renderMaps(){const inR=!!MP.code;$('mapHead').textContent=inR?'রুমে থাকলে ম্যাপ বদলানো যায় না। আগে রুম ছাড়ো।':G.run?'ম্যাপ বদলালে এখনকার যাত্রা শেষ হয়ে যাবে।':'';showPick();
- $('maps').innerHTML=MAPS.map((m,i)=>`<button class="bk${i===MI?' on':''}" data-i="${i}"${inR&&i!==MI?' disabled':''} aria-pressed="${i===MI}"><svg viewBox="0 0 200 70" aria-hidden="true">${MAP_ART[i]}</svg><b>${m.name}</b><span class="tg">${m.tag}</span></button>`).join('')}
+ $('maps').innerHTML=[...MAPS,NILPHAMARI].map((m,i)=>`<button class="bk${i===MI?' on':''}" data-i="${i}"${inR&&i!==MI?' disabled':''} aria-pressed="${i===MI}"><svg viewBox="0 0 200 70" aria-hidden="true">${MAP_ART[i]}</svg><b>${m.name}</b><span class="tg">${m.tag}</span></button>`).join('')}
 $('maps').addEventListener('click',e=>{const b=e.target.closest('.bk');if(!b||b.disabled)return;if(+b.dataset.i===MI){closePick();return}b.querySelector('b').textContent='ম্যাপ সাজানো হচ্ছে…';goMap(+b.dataset.i)});
 function ferryGo(){if(!G.run||G.paused||G.over)return;const g=GAPS.find(g=>g.state==='dock'&&G.s>g.a+.8&&G.s<g.b);if(!g)return;
  if(shipNear(g)){g.want=1;toast('জাহাজ পার হচ্ছে, ফেরি একটু পরে ছাড়বে।',2.5)}else depart(g)}
