@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>ভাটির পথে</title>
-<meta name="claude:search" content="A 3D bicycle exploration game in Bengali set on a mangrove-forest embankment. The player pedals, steers and jumps over logs and roots, collects honey jars and photographs wildlife such as deer, crocodiles, kingfishers and a tiger while the tide rises. Low-poly golden-afternoon look with a forest diary of the photos taken at the end. Similar to cycling, endless-runner and nature-photography games. Includes ferry river crossings, passing boats and ships, and four selectable bicycles. Several players can ride together live, with an online count and shareable private rooms for friends, plus a shared countdown race start with live results.">
+<meta name="claude:search" content="A 3D bicycle exploration game in Bengali set on a mangrove-forest embankment. The player pedals, steers and jumps over logs and roots, collects honey jars and photographs wildlife such as deer, crocodiles, kingfishers and a tiger while the tide rises. Low-poly golden-afternoon look with a forest diary of the photos taken at the end. Similar to cycling, endless-runner and nature-photography games. Includes ferry river crossings, flying flocks of egrets and parrots, swaying mangrove trees, passing boats and ships, and four selectable bicycles. Several players can ride together live, with an online count and shareable private rooms for friends, plus a shared countdown race start with live results.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;600;800&family=Tiro+Bangla&display=swap" rel="stylesheet">
@@ -155,6 +155,7 @@ kbd{font:700 12px/1 system-ui,sans-serif;background:rgba(251,242,220,.92);color:
  <div id="tr">
   <button class="ib glass" id="bSound" aria-label="শব্দ চালু বা বন্ধ (M)" title="শব্দ (M)"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M4 9h4l5-4v14l-5-4H4z"/><path id="sndWave" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button>
   <button class="ib glass" id="bCam" aria-label="ক্যামেরা বদলাও (C)" title="ক্যামেরা (C)"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M3 7h12v10H3zM16 10l5-3v10l-5-3z"/></svg></button>
+  <button class="ib glass" id="bHomeHud" aria-label="হোমে ফিরে যাও (H)" title="হোম (H)"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 3 2 11.5h3V20h5.5v-5.5h3V20H19v-8.5h3z"/></svg></button>
   <button class="ib glass" id="bPause" aria-label="বিরতি (Esc)" title="বিরতি (Esc)"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M7 5h3v14H7zM14 5h3v14h-3z"/></svg></button>
  </div>
  <div id="spd" class="glass"><div id="kmh">০<small>কিমি/ঘ</small></div><div class="bar glass" id="stam"><i></i></div><div id="cruiseTag"></div></div>
@@ -203,7 +204,7 @@ kbd{font:700 12px/1 system-ui,sans-serif;background:rgba(251,242,220,.92);color:
  <div class="card">
   <h2>একটু জিরিয়ে নাও</h2>
   <p class="lead" id="pauseInfo"></p>
-  <div class="go"><button class="btn" id="bCont">আবার চলি</button><button class="btn alt" id="bRestart">নতুন করে শুরু</button></div>
+  <div class="go"><button class="btn" id="bCont">আবার চলি</button><button class="btn alt" id="bRestart">নতুন করে শুরু</button><button class="btn alt" id="bGoHome">হোমে ফিরে যাও</button></div>
  </div>
 </section>
 
@@ -345,28 +346,51 @@ const dummy=new THREE.Object3D();
 function inst(geo,material,list,colors){const m=new THREE.InstancedMesh(geo,material,list.length);
  list.forEach((t,i)=>{dummy.position.set(t[0],t[1],t[2]);dummy.rotation.set(t[6]||0,t[3]||0,t[7]||0,'YXZ');dummy.scale.set(t[4],t[5],t[8]??t[4]);dummy.updateMatrix();m.setMatrixAt(i,dummy.matrix);if(colors)m.setColorAt(i,colors[i])});
  m.castShadow=true;m.receiveShadow=true;scene.add(m);return m}
+const treeSway={value:0};
+/* leafy crown: several jittered blobs merged into one mesh, darker underneath, sunlit on top */
+function crown(blobs,dark,light){const pos=[];
+ for(const[x,y,z,sx,sy,sz]of blobs){const g=new THREE.IcosahedronGeometry(1,1),q=g.attributes.position;
+  for(let i=0;i<q.count;i++){const ox=q.getX(i),oy=q.getY(i),oz=q.getZ(i),h=Math.sin(ox*12.9+oy*78.2+oz*37.7+x*3.1+z*1.7)*43758.5,j=.82+.3*(h-Math.floor(h));
+   pos.push(x+ox*sx*j,y+oy*sy*j,z+oz*sz*j)}}
+ let y0=1e9,y1=-1e9;for(let i=1;i<pos.length;i+=3){y0=Math.min(y0,pos[i]);y1=Math.max(y1,pos[i])}
+ const cd=new THREE.Color(dark),cl=new THREE.Color(light),c=new THREE.Color(),col=[];
+ for(let i=0;i<pos.length;i+=9){const t=((pos[i+1]+pos[i+4]+pos[i+7])/3-y0)/(y1-y0||1),k=(Math.sin(i*.37)*.5+.5)*.18;c.copy(cd).lerp(cl,clamp(t*1.1+k-.05,0,1));for(let v=0;v<3;v++)col.push(c.r,c.g,c.b)}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.computeVertexNormals();return g}
+const CROWN={
+ sundari:crown([[0,0,0,1.6,1,1.6],[0,.75,0,1.15,.7,1.15],...[0,1,2,3,4,5].map(k=>[Math.cos(k*1.05)*1.25,rr(-.25,.35),Math.sin(k*1.05)*1.25,rr(.85,1.1),rr(.65,.85),rr(.85,1.1)])],0x24481f,0x6f9c3f),
+ keora:crown([[0,0,0,2.3,.5,2.3],[0,.55,0,1.4,.55,1.4],...[0,1,2,3,4,5,6].map(k=>[Math.cos(k*.9)*2.05,rr(-.55,-.3),Math.sin(k*.9)*2.05,rr(.75,1),rr(.55,.75),rr(.75,1)])],0x3d5e33,0x9ab565),
+ goran:crown([...[0,1,2,3,4,5,6,7].map(k=>{const r=rr(.2,1.3),a=k*.8+rr(0,.5);return[Math.cos(a)*r,rr(0,.8),Math.sin(a)*r,rr(.55,.85),rr(.5,.75),rr(.55,.85)]})],0x2f5a2a,0x7fae4c)};
 {
- const trunks=[],roots=[],leaves=[],lcol=[],far=[],fcol=[],nipa=[],pneu=[],grass=[];
- const greens=[0x3f6b2f,0x4c7a34,0x305a2b,0x5b8a3c,0x46702f].map(c=>new THREE.Color(c));
+ const trunks=[],roots=[],branches=[],far=[],fcol=[],nipa=[],pneu=[],grass=[],crowns={sundari:[],keora:[],goran:[]},ccol={sundari:[],keora:[],goran:[]};
+ const tint=()=>{const v=rr(.82,1.12);return new THREE.Color(v*rr(.93,1.07),v,v*rr(.9,1.05))};
  const nearMound=(x,z)=>mounds.some(a=>(a.x-x)**2+(a.z-z)**2<36);
  for(let s=6;s<total+40;s+=rr(2.4,4.6))for(const side of[-1,1]){if(R()<.15)continue;
   const off=7+Math.pow(R(),1.5)*52;worldAt(s,side*off,tmp);const x=tmp.wx,z=tmp.wz;if(nearMound(x,z)||inGap(s,3)||(off>8.5&&openSide(s,side)))continue;
-  const h=rr(2.4,5.8),by=-.9;trunks.push([x,by,z,R()*6,1,h]);
-  const top=by+h;for(let r=0;r<5;r++)roots.push([x,by+rr(.7,1.1),z,R()*6.28,1,rr(1.1,1.5),rr(.45,.75)]);
-  for(let b=0;b<3;b++){leaves.push([x+rr(-1,1),top+rr(-.2,.6),z+rr(-1,1),R()*6,rr(1.3,2.2),rr(.75,1.15),0,0,rr(1.3,2.2)]);lcol.push(greens[(R()*5)|0].clone().multiplyScalar(rr(.85,1.1)))}
- }
- for(let s=-40;s<total+120;s+=rr(5,8))for(const side of[-1,1]){const off=rr(58,120);if(inGap(s,6)||openSide(s,side))continue;worldAt(s,side*off,tmp);far.push([tmp.wx,rr(1,3),tmp.wz,R()*6,rr(5,9),rr(3,5.5),0,0,rr(5,9)]);fcol.push(greens[(R()*5)|0].clone().multiplyScalar(rr(.6,.8)))}
- for(let s=8;s<total;s+=rr(9,16)){const side=R()<.5?-1:1,off=rr(5,8.5);if(inGap(s,5))continue;worldAt(s,side*off,tmp);const y=slopeY(off,tmp.h)-.1;for(let f=0;f<7;f++)nipa.push([tmp.wx,y,tmp.wz,R()*6.28,1,rr(.8,1.2),rr(.35,1.0)])}
+  const by=-.9,u=R(),type=off<14&&u<.35?'goran':u<.6?'sundari':u<.85?'keora':'goran';
+  if(type==='goran'){for(let k=0;k<3;k++)trunks.push([x+rr(-.5,.5),by,z+rr(-.5,.5),R()*6,rr(.4,.55),rr(1.3,2.1),rr(-.25,.25),rr(-.25,.25)]);
+   const sc=rr(.85,1.3);crowns.goran.push([x,by+rr(1.5,2.1),z,R()*6,sc,sc*rr(.8,1.1),0,0,sc]);ccol.goran.push(tint());continue}
+  const h=type==='sundari'?rr(3.6,6.6):rr(3,5),th=rr(.9,1.35);trunks.push([x,by,z,R()*6,th,h,rr(-.07,.07),rr(-.07,.07)]);
+  for(let r=0;r<(type==='sundari'?5:3);r++)roots.push([x,by+rr(.7,1.1),z,R()*6.28,1,rr(1.1,1.5),rr(.45,.75)]);
+  for(let b=0;b<3;b++)branches.push([x,by+h*rr(.55,.75),z,b*2.1+rr(0,1),1,rr(1.1,1.8),rr(.6,1.0)]);
+  const sc=type==='sundari'?rr(.9,1.35):rr(.8,1.15);crowns[type].push([x,by+h-.1,z,R()*6,sc,sc*rr(.85,1.1),0,0,sc]);ccol[type].push(tint())}
+ for(let s=-40;s<total+120;s+=rr(5,8))for(const side of[-1,1]){const off=rr(58,120);if(inGap(s,6)||openSide(s,side))continue;worldAt(s,side*off,tmp);const sc=rr(2.6,4.4);far.push([tmp.wx,rr(1,3),tmp.wz,R()*6,sc,sc*rr(.7,1),0,0,sc]);fcol.push(tint().multiplyScalar(rr(.6,.78)))}
+ for(let s=8;s<total;s+=rr(9,16)){const side=R()<.5?-1:1,off=rr(5,8.5);if(inGap(s,5))continue;worldAt(s,side*off,tmp);const y=slopeY(off,tmp.h)-.1;for(let f=0;f<9;f++)nipa.push([tmp.wx,y,tmp.wz,f*.7+rr(0,.4),1,rr(.75,1.2),rr(.3,.95)])}
  for(let i=0;i<5200;i++){const s=R()*total,side=R()<.5?-1:1,off=rr(4.1,7.6);if(inGap(s,4))continue;worldAt(s,side*off,tmp);pneu.push([tmp.wx,slopeY(off,tmp.h)-.05,tmp.wz,0,rr(.7,1.3),rr(.6,1.4)])}
  for(let i=0;i<3200;i++){const s=R()*total,side=R()<.5?-1:1,off=rr(2.95,3.8);if(inGap(s,4))continue;worldAt(s,side*off,tmp);grass.push([tmp.wx,slopeY(off,tmp.h)-.02,tmp.wz,R()*6,rr(.7,1.4),rr(.6,1.4)])}
- const trunkG=new THREE.CylinderGeometry(.12,.2,1,6);trunkG.translate(0,.5,0);
+ const trunkG=new THREE.CylinderGeometry(.08,.2,1,7,4);trunkG.translate(0,.5,0);{const q=trunkG.attributes.position;for(let i=0;i<q.count;i++){const y=q.getY(i);q.setX(i,q.getX(i)+y*y*.12)}trunkG.computeVertexNormals()}
  const rootG=new THREE.CylinderGeometry(.035,.06,1,4);rootG.translate(0,-.5,0);
- const leafM=new THREE.MeshStandardMaterial({roughness:.95,flatShading:true});
- const bark=new THREE.MeshStandardMaterial({color:0x5a4632,roughness:1,flatShading:true});
- inst(trunkG,bark,trunks);inst(rootG,bark,roots);
- inst(new THREE.IcosahedronGeometry(1,1),leafM,leaves,lcol);
- const farM=inst(new THREE.IcosahedronGeometry(1,1),leafM,far,fcol);farM.castShadow=false;
- const nipaG=new THREE.ConeGeometry(.2,3.4,3);nipaG.translate(0,1.7,0);inst(nipaG,mat(0x6f9440),nipa);
+ const branchG=new THREE.CylinderGeometry(.035,.075,1,5);branchG.translate(0,.5,0);
+ const leafM=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.9,flatShading:true});
+ leafM.onBeforeCompile=sh=>{sh.uniforms.uSway=treeSway;sh.vertexShader='uniform float uSway;\n'+sh.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+  #ifdef USE_INSTANCING
+  vec3 ip=instanceMatrix[3].xyz;float sw=sin(uSway*1.3+ip.x*.21+ip.z*.17)*.06*(position.y+1.4);transformed.x+=sw;transformed.z+=sw*.6;
+  #endif`)};
+ const bark=new THREE.MeshStandardMaterial({color:0x584331,roughness:1,flatShading:true});
+ inst(trunkG,bark,trunks);inst(rootG,bark,roots);inst(branchG,bark,branches);
+ for(const k in crowns)inst(CROWN[k],leafM,crowns[k],ccol[k]);
+ const farM=inst(CROWN.sundari,leafM,far,fcol);farM.castShadow=false;
+ const fg=new THREE.PlaneGeometry(.44,3.4,1,8);fg.translate(0,1.7,0);{const q=fg.attributes.position;for(let i=0;i<q.count;i++){const t=q.getY(i)/3.4;q.setX(i,q.getX(i)*(1-t*.8));q.setZ(i,t*t*1.35)}fg.computeVertexNormals()}
+ inst(fg,new THREE.MeshStandardMaterial({color:0x6f9440,side:THREE.DoubleSide,roughness:.85,flatShading:true}),nipa);
  const pG=new THREE.ConeGeometry(.035,.5,3);pG.translate(0,.25,0);const pm=inst(pG,mat(0x7a6a4f),pneu);pm.castShadow=false;
  const gG=new THREE.ConeGeometry(.06,.35,3);gG.translate(0,.17,0);const gm=inst(gG,mat(0x7d9a3c),grass);gm.castShadow=false;
 }
@@ -624,6 +648,7 @@ const SFX={
  splash(){burst(.4,'bandpass',850,.7)},jump(){tone(320,.14,'sine',.08,0,560)},land(){burst(.12,'lowpass',220,.6)},
  bird(){const f=2400+Math.random()*1200;tone(f,.1,'sine',.05,0,f*1.35);tone(f*1.1,.09,'sine',.045,.14,f*1.5);if(Math.random()<.5)tone(f*.9,.12,'sine',.04,.3,f*1.2)},
  horn(){tone(98,1.5,'sawtooth',.07);tone(147,1.5,'sawtooth',.05);tone(196,1.5,'sine',.06)},
+ flap(){for(let i=0;i<5;i++)setTimeout(()=>AC&&sfxOn&&burst(.05,'bandpass',1300+i*90,.28),i*60)},
  win(){[523,659,784,1046].forEach((f,i)=>tone(f,.4,'triangle',.14,i*.12))}};
 const play=n=>{if(AC&&sfxOn)try{SFX[n]()}catch(e){}};
 
@@ -663,7 +688,7 @@ function drawMini(){const W=mm.width,c=W/2;at(G.s,tmp2);mx.clearRect(0,0,W,W);mx
 
 /* ---------- input ---------- */
 const KM={KeyW:'w',ArrowUp:'w',KeyS:'s',ArrowDown:'s',KeyA:'a',ArrowLeft:'a',KeyD:'d',ArrowRight:'d',Space:'space',ShiftLeft:'shift',ShiftRight:'shift'};
-addEventListener('keydown',e=>{const k=KM[e.code];if(k){keys[k]=true;if(G.run)e.preventDefault()}
+addEventListener('keydown',e=>{if(e.target&&/^(INPUT|TEXTAREA)$/.test(e.target.tagName))return;const k=KM[e.code];if(k){keys[k]=true;if(G.run)e.preventDefault()}
  if(e.repeat)return;
  if(e.code==='Space'&&G.run)jump();
  if(e.code==='KeyF')snap();
@@ -671,6 +696,7 @@ addEventListener('keydown',e=>{const k=KM[e.code];if(k){keys[k]=true;if(G.run)e.
  if(e.code==='KeyB'&&G.run){play('bell');MP.bellAt=Date.now()}
  if(e.code==='KeyK'&&G.run){G.cruise=!G.cruise}
  if(e.code==='KeyC')cycleCam();
+ if(e.code==='KeyH'&&(G.run||G.over))goHome();
  if(e.code==='KeyM')toggleSound();
  if(e.code==='Escape'||e.code==='KeyP'){if(G.run&&!G.over)setPause(!G.paused)}});
 addEventListener('keyup',e=>{const k=KM[e.code];if(k)keys[k]=false});
@@ -682,7 +708,8 @@ $('snap').addEventListener('click',snap);$('ferryBtn').addEventListener('click',
 $('bCam').addEventListener('click',cycleCam);$('bSound').addEventListener('click',toggleSound);$('bPause').addEventListener('click',()=>setPause(true));
 $('bCont').addEventListener('click',()=>setPause(false));$('bRestart').addEventListener('click',()=>{$('pauseS').hidden=true;start()});
 $('bAgain').addEventListener('click',()=>start());
-$('bHome').addEventListener('click',()=>{reset();$('endS').hidden=true;$('home').hidden=false;renderBikes();$('bStart').focus()});
+function goHome(){reset();G.raceId=null;G.lockUntil=0;$('cd').hidden=true;$('raceChip').hidden=true;$('hud').hidden=true;$('pauseS').hidden=true;$('endS').hidden=true;$('home').hidden=false;renderBikes();$('bStart').focus()}
+$('bHome').addEventListener('click',goHome);$('bHomeHud').addEventListener('click',goHome);$('bGoHome').addEventListener('click',goHome);
 const vmax=a=>(-.22+Math.sqrt(.0484+.12*a))/.06;
 function bikeSvg(B){const c=B.col===0x22272a?'#9aa7ad':'#'+B.col.toString(16).padStart(6,'0'),w=Math.max(2,B.tyre*70).toFixed(1);
  return `<svg viewBox="0 0 120 70" aria-hidden="true"><g fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="28" cy="48" r="17" stroke="#fbf2dc" stroke-width="${w}"/><circle cx="92" cy="48" r="17" stroke="#fbf2dc" stroke-width="${w}"/><path d="M28 48L50 48L42 24Z M50 48L80 22 M42 24L80 22 M80 22L92 48 M42 24L42 18 M80 22L78 14L88 12" stroke="${c}" stroke-width="4"/><path d="M35 17H49" stroke="#2a1d10" stroke-width="4"/>${B.basket?'<rect x="84" y="15" width="14" height="9" rx="2" fill="#b48a4a"/>':''}</g></svg>`}
@@ -732,6 +759,40 @@ function finish(won){G.over=true;G.run=false;G.cruise=false;if(G.raceId){G.fin={
 function hit(){G.hearts--;G.v*=.12;G.inv=2;G.wob=1;play('crash');const h=$('hurt');h.style.transition='none';h.style.opacity=1;void h.offsetWidth;requestAnimationFrame(()=>{h.style.transition='';h.style.opacity=0});
  if(G.hearts<=0)setTimeout(()=>finish(false),700);else toast(G.hearts===1?'শেষ জীবন! সামনে নজর রাখো।':'উফ! গুঁড়ি বা শিকড় দেখলে <b>Space</b> দিয়ে লাফাও, নয়তো পাশ কাটাও।')}
 
+/* ---------- birds ---------- */
+const BIRD={egret:{c:0xf7f4ea,beak:0xe8c23a,s:1.35,flap:4.2,span:1.2,alt:[9,24],spd:[5,7]},crow:{c:0x26282a,beak:0x1a1a1a,s:.8,flap:8,span:.9,alt:[8,20],spd:[7,9]},parrot:{c:0x4fae4a,beak:0xc8302c,s:.65,flap:13,span:.8,alt:[5,12],spd:[9,12]}};
+const wingG=(()=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute([0,0,-.22,0,0,.2,1,0,.12,0,0,-.22,1,0,.12,.9,0,-.1],3));g.computeVertexNormals();return g})();
+const rnd=(a,b)=>a+Math.random()*(b-a),tmpB={};
+function mkBird(kind){const K=BIRD[kind],g=new THREE.Group(),b=new THREE.Group(),wm=new THREE.MeshStandardMaterial({color:K.c,side:THREE.DoubleSide,flatShading:true,roughness:.9});
+ b.scale.setScalar(K.s);g.add(b);M('sph',K.c,0,0,0,.36,.3,1,b);M('sph',K.c,0,.12,-.55,.26,.24,.3,b);
+ const bk=M('cone',K.beak,0,.1,-.86,.06,.34,.06,b);bk.rotation.x=-Math.PI/2;M('box',K.c,0,0,.6,.3,.04,.36,b);
+ if(kind==='egret'){const lg=M('cyl',0x2a2a24,0,-.05,.9,.04,.6,.04,b);lg.rotation.x=Math.PI/2}
+ const wl=new THREE.Group(),wr=new THREE.Group();wl.position.set(.12,.05,-.05);wr.position.set(-.12,.05,-.05);
+ const ml=new THREE.Mesh(wingG,wm);ml.scale.set(K.span,1,1);wl.add(ml);const mr=new THREE.Mesh(wingG,wm);mr.scale.set(-K.span,1,1);wr.add(mr);b.add(wl,wr);
+ g.traverse(o=>{if(o.isMesh)o.castShadow=o.receiveShadow=false});scene.add(g);return{g,b,wl,wr,ph:Math.random()*6,off:new THREE.Vector3()}}
+const flocks=[];
+function launch(f){const K=BIRD[f.kind];at(clamp(G.s+rnd(-20,160),0,total),tmpB);const side=Math.random()<.5?-1:1,rx=-tmpB.tz,rz=tmpB.tx,d0=rnd(50,110);
+ f.pos.set(tmpB.x+rx*side*d0,rnd(K.alt[0],K.alt[1]),tmpB.z+rz*side*d0);const d1=rnd(30,110),fw=rnd(-40,60);
+ f.vel.set(tmpB.x-rx*side*d1+tmpB.tx*fw-f.pos.x,0,tmpB.z-rz*side*d1+tmpB.tz*fw-f.pos.z).normalize().multiplyScalar(rnd(K.spd[0],K.spd[1]));
+ f.alt=f.pos.y;f.state='fly';f.t=0;f.form()}
+function perch(f,s){s=clamp(s,30,total-60);if(inGap(s,15))s=clamp(s+120,30,total-60);const side=Math.random()<.5?-1:1,off=rnd(5.5,8);worldAt(s,side*off,tmpB);
+ f.ps=s;f.pos.set(tmpB.wx,slopeY(off,tmpB.h),tmpB.wz);f.state='sit';f.vel.set(0,0,0);f.rot=Math.atan2(tmpB.tx,tmpB.tz)+rnd(-1,1);f.birds.forEach(b=>b.off.set(rnd(-1.6,1.6),0,rnd(-1.2,1.2)))}
+function addFlock(kind,n,sitter){const f={kind,sitter,birds:[],pos:new THREE.Vector3(),vel:new THREE.Vector3(),state:'fly',t:0,alt:20,vy:0};
+ for(let i=0;i<n;i++)f.birds.push(mkBird(kind));
+ f.form=()=>f.birds.forEach((b,i)=>{if(kind==='egret'){const r=Math.ceil(i/2);b.off.set((i%2?1:-1)*r*1.7,rnd(-.2,.3),r*1.5)}else b.off.set(rnd(-4,4),rnd(-1.5,1.5),rnd(-4,4))});
+ sitter?perch(f,G.s+rnd(70,200)):launch(f);flocks.push(f)}
+addFlock('egret',7);addFlock('crow',6);addFlock('parrot',8);addFlock('egret',5);addFlock('egret',4,true);addFlock('egret',3,true);
+function updBirds(dt,bx,bz){for(const f of flocks){const K=BIRD[f.kind];f.t+=dt;
+ if(f.state==='sit'){if(G.run&&Math.hypot(f.pos.x-bx,f.pos.z-bz)<20){f.state='up';const ax=f.pos.x-bx,az=f.pos.z-bz,l=Math.hypot(ax,az)||1;f.vel.set(ax/l*K.spd[0],0,az/l*K.spd[0]);f.vy=4.5;f.form();play('flap')}
+  else if(G.s>f.ps+60||G.s<f.ps-400)perch(f,G.s+rnd(150,260))}
+ else{if(f.state==='up'){f.vy=Math.max(.4,f.vy-dt*.7);f.pos.y+=f.vy*dt;if(f.pos.y>K.alt[0]){f.state='fly';f.alt=f.pos.y}}else f.pos.y=f.alt+Math.sin(f.t*.5)*1.5;
+  f.pos.addScaledVector(f.vel,dt);if(Math.hypot(f.pos.x-bx,f.pos.z-bz)>280)f.sitter?perch(f,G.s+rnd(150,260)):launch(f)}
+ const head=f.state==='sit'?f.rot:Math.atan2(-f.vel.x,-f.vel.z),cs=Math.cos(head),sn=Math.sin(head);
+ for(const b of f.birds){const ox=b.off.x*cs+b.off.z*sn,oz=-b.off.x*sn+b.off.z*cs;
+  if(f.state==='sit'){b.g.position.set(f.pos.x+ox,f.pos.y+.55,f.pos.z+oz);b.g.rotation.set(0,head+b.ph*.3,0);b.b.rotation.x=.45+(Math.sin(f.t*.8+b.ph*3)>.85?-.7:0);b.wl.rotation.set(0,-1.2,-.15);b.wr.rotation.set(0,1.2,.15)}
+  else{b.g.position.set(f.pos.x+ox,f.pos.y+b.off.y+Math.sin(f.t*2+b.ph)*.2,f.pos.z+oz);b.g.rotation.set(0,head,0);b.b.rotation.x=f.state==='up'?.35:0;
+   const a=f.kind==='egret'&&Math.sin(f.t*.7+b.ph)>.55?.12:Math.sin(f.t*K.flap+b.ph)*.75;b.wl.rotation.set(0,0,a);b.wr.rotation.set(0,0,-a)}}}}
+
 /* ---------- main loop ---------- */
 const camPos=new THREE.Vector3(),camLook=new THREE.Vector3();let snapCam=true,shake=0,birdT=2,frame=0,splashT=0,last=performance.now(),T=0;
 const fwd=new THREE.Vector3();
@@ -765,7 +826,7 @@ function step(dt){
  }
  /* environment */
  const k=G.tide;scene.fog.color.copy(fogA).lerp(fogB,k*.85);sunL.color.setHSL(.1-.04*k,.9,.78-.12*k);sunL.intensity=1.05-.25*k;hemi.intensity=.78-.18*k;
- water.position.y=waterLevel(G.tide);waterU.uTime.value=T;
+ water.position.y=waterLevel(G.tide);waterU.uTime.value=T;treeSway.value=T;
  /* bike transform */
  at(G.s,tmp);tmp.h=groundH(G.s,tmp.h);const bx=tmp.x-tmp.tz*G.d,bz=tmp.z+tmp.tx*G.d,by=tmp.h+G.y;
  bike.position.set(bx,by,bz);const head=Math.atan2(-tmp.tx,-tmp.tz);bike.rotation.y=head-G.lean*.5;bike.rotation.z=-G.lean+Math.sin(T*34)*.25*G.wob;bike.rotation.x=G.vy*.025;
@@ -781,7 +842,7 @@ function step(dt){
   camLook.set(bx+fwd.x*4,by+1,bz+fwd.z*4);camera.lookAt(camLook)}
  sky.position.copy(camera.position);sun.position.copy(camera.position).addScaledVector(SUNDIR,600);sun.lookAt(camera.position);
  sunL.position.set(bx+SUNDIR.x*70,by+55,bz+SUNDIR.z*70);sunL.target.position.set(bx,by,bz);
- updFerries();updMovers(dt,bx,bz);if(!active)$('ferryBtn').hidden=true;
+ updFerries();updMovers(dt,bx,bz);updBirds(dt,bx,bz);if(!active)$('ferryBtn').hidden=true;
  /* animals */
  target=null;let bestD=1e9;
  for(const a of animals){const dx=bx-a.x,dz=bz-a.z,d2=dx*dx+dz*dz;if(d2>14000){a.root.visible=Math.abs(a.s-G.s)<260;continue}a.root.visible=true;
