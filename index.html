@@ -2,7 +2,7 @@
 <html lang="bn">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>ভাটির পথে</title>
 <meta name="claude:search" content="A 3D bicycle exploration game in Bengali set on a mangrove-forest embankment. The player pedals, steers and jumps over logs and roots, collects honey jars and photographs wildlife such as deer, crocodiles, kingfishers and a tiger while the tide rises. Low-poly golden-afternoon look with a forest diary of the photos taken at the end. Similar to cycling, endless-runner and nature-photography games. Two maps: the mangrove forest and a haor wetland village with roadside houses, rice fields and water lilies. Includes rolling waves, jumping fish, ferry river crossings, flying flocks of egrets and parrots, swaying mangrove trees, passing boats and ships, and four selectable bicycles. Several players can ride together live, with an online count and shareable private rooms for friends, plus a shared countdown race start with live results.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -20,53 +20,95 @@ button:focus-visible{outline:3px solid var(--tur);outline-offset:3px}
 #vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 55%,rgba(20,30,10,.35))}
 #flash{position:fixed;inset:0;pointer-events:none;background:#fff;opacity:0;transition:opacity .5s}
 #hurt{position:fixed;inset:0;pointer-events:none;box-shadow:inset 0 0 120px 30px rgba(200,48,44,.8);opacity:0;transition:opacity .6s}
-#hud{position:fixed;inset:0;pointer-events:none}
+/* HUD is one grid, so panels push each other instead of overlapping.
+   Wide: three columns on top, action buttons (and touch pads) in the bottom row.
+   Narrow portrait: the column wrappers dissolve (display:contents) and everything stacks. */
+#hud{--mid:clamp(170px,30vw,380px);position:fixed;inset:0;pointer-events:none;display:grid;gap:8px 16px;grid-template-columns:minmax(0,1fr) var(--mid) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;
+ padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
 #hud button{pointer-events:auto}
-#tl{position:absolute;top:max(14px,env(safe-area-inset-top));left:max(16px,env(safe-area-inset-left));display:grid;gap:8px;justify-items:start}
+#tl,#midc,#right{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+#midc{align-items:center;gap:14px}
+#right{align-items:flex-end}
 #brand{font:30px/1.05 "Tiro Bangla",serif;text-shadow:0 2px 10px rgba(0,0,0,.55)}
-#chips{display:flex;gap:8px;flex-wrap:wrap}
-.chip{border-radius:999px;padding:4px 12px;font-weight:600;font-size:15px;display:flex;gap:6px;align-items:center}
-.chip svg{width:18px;height:18px}
+#chips{display:flex;gap:6px 8px;flex-wrap:wrap}
+.chip{border-radius:999px;padding:4px 12px;font-weight:600;font-size:15px;display:flex;gap:6px;align-items:center;white-space:nowrap}
+.chip svg{width:18px;height:18px;flex:none}
 #hearts{color:#ff8a7a;letter-spacing:2px;font-size:17px}
-#tr{position:absolute;top:max(14px,env(safe-area-inset-top));right:max(16px,env(safe-area-inset-right));display:flex;gap:8px}
-.ib{width:44px;height:44px;border-radius:50%;display:grid;place-items:center}
+#tr{display:flex;gap:8px}
+.ib{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;flex:none}
 .ib svg{width:20px;height:20px}
-#prog{position:absolute;top:max(16px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(380px,34vw);display:grid;gap:4px;font-size:13px;font-weight:600;text-shadow:0 1px 4px #000a}
-#prog .row{display:flex;justify-content:space-between}
+#prog{width:100%;display:grid;gap:4px 14px;font-size:13px;font-weight:600;text-shadow:0 1px 4px #000a}
+#prog .row{display:flex;justify-content:space-between;gap:8px;white-space:nowrap}
 .bar{height:10px;border-radius:6px;overflow:hidden;position:relative}
 .bar i{position:absolute;inset:0 auto 0 0;width:0;background:var(--tur);border-radius:6px}
 #tideBar i{background:#5fb3c9}
+#side{display:contents}
 #spd{position:absolute;left:max(16px,env(safe-area-inset-left));bottom:max(16px,env(safe-area-inset-bottom));border-radius:18px;padding:10px 16px 12px;display:grid;gap:6px;width:170px}
-#kmh{font:800 46px/0.95 "Anek Bangla",sans-serif;letter-spacing:-1px}
+#kmh{font:800 46px/0.95 "Anek Bangla",sans-serif;letter-spacing:-1px;white-space:nowrap}
 #kmh small{font-size:14px;font-weight:600;margin-left:4px;letter-spacing:0}
 #stam{height:7px}
 #stam i{background:#e9e1c9}
-#cruiseTag{font-size:13px;color:var(--tur);min-height:19px}
+#cruiseTag{font-size:13px;color:var(--tur);min-height:19px;white-space:nowrap}
 #mapWrap{position:absolute;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));width:140px;height:140px;border-radius:50%;overflow:hidden;border:3px solid var(--ink);box-shadow:0 6px 20px rgba(0,0,0,.4)}
 #mini{width:100%;height:100%;display:block}
-#keysHint{position:absolute;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:14px;font-size:14px;white-space:nowrap;text-shadow:0 1px 4px #000c}
+#bot{grid-column:1/-1;display:flex;align-items:flex-end;justify-content:center;gap:12px;padding:0 186px}
+#acts{flex:1 1 0;display:flex;flex-direction:column;align-items:center;gap:10px}
+#keysHint{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px;font-size:14px;text-shadow:0 1px 4px #000c}
+#keysHint span{white-space:nowrap}
 kbd{font:700 12px/1 system-ui,sans-serif;background:rgba(251,242,220,.92);color:#1d2a20;border-radius:5px;padding:4px 6px;margin-right:4px;display:inline-block;min-width:22px;text-align:center}
-#snap{position:absolute;left:50%;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 52px);transform:translateX(-50%);border-radius:999px;padding:10px 20px 10px 14px;display:flex;gap:10px;align-items:center;font-weight:700;background:var(--tur);color:#2a1d05;box-shadow:0 6px 20px rgba(0,0,0,.35)}
-#snap svg{width:24px;height:24px}
-#toast{position:absolute;left:50%;top:22%;transform:translateX(-50%);max-width:min(560px,88vw);border-radius:14px;padding:10px 18px;text-align:center;font-size:17px;transition:opacity .4s;opacity:0}
+#snap,#ferryBtn{max-width:100%;min-height:46px;border-radius:999px;display:flex;gap:10px;align-items:center;line-height:1.25;box-shadow:0 6px 20px rgba(0,0,0,.35)}
+#snap{padding:8px 20px 8px 14px;font-weight:700;background:var(--tur);color:#2a1d05}
+#snap svg{width:24px;height:24px;flex:none}
+#ferryBtn{padding:10px 22px;font-weight:800;font-size:17px;background:#e9f4f1;color:#0e3a35}
+#toast{max-width:100%;border-radius:14px;padding:10px 18px;text-align:center;font-size:17px;line-height:1.4;transition:opacity .4s;opacity:0}
 #toast b{color:var(--tur)}
-#touch{position:absolute;inset:auto 0 0 0;height:0;display:none}
-.pad{position:absolute;bottom:max(18px,env(safe-area-inset-bottom));display:flex;gap:12px;pointer-events:auto}
-.pad button{width:66px;height:66px;border-radius:50%;font-weight:800;font-size:15px;display:grid;place-items:center}
+.pad{display:none;gap:10px;pointer-events:auto;flex:none}
+.pad button{--s:clamp(46px,min(15.5vw,18vh),66px);width:var(--s);height:var(--s);border-radius:50%;font-weight:800;font-size:15px;display:grid;place-items:center;touch-action:none;-webkit-touch-callout:none}
 .pad button.on{background:rgba(242,182,50,.85);color:#2a1d05}
-#padL{left:max(16px,env(safe-area-inset-left))}
-#padR{right:max(16px,env(safe-area-inset-right))}
+.onlyTouch{display:none!important}
 @media (pointer:coarse){
- #touch{display:block}#keysHint{display:none}
- #spd{bottom:auto;left:auto;right:max(16px,env(safe-area-inset-right));top:calc(max(14px,env(safe-area-inset-top)) + 54px);width:130px;padding:6px 12px}
+ .pad{display:flex}.onlyTouch{display:revert!important}.noTouch,#snap kbd,#ferryBtn kbd{display:none!important}
+ #bot{padding:0}
+ #side{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+ #spd,#mapWrap{position:static}
+ #spd{width:124px;padding:6px 12px;gap:4px}
  #kmh{font-size:32px}
- #mapWrap{width:96px;height:96px;bottom:auto;top:calc(max(14px,env(safe-area-inset-top)) + 150px)}
- #snap{bottom:calc(max(18px,env(safe-area-inset-bottom)) + 84px)}
+ #cruiseTag:empty{display:none}
+ #mapWrap{width:96px;height:96px}
 }
-@media (max-width:760px){#prog{top:auto;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 96px);width:min(300px,70vw)}#brand{font-size:24px}}
-@media (pointer:coarse) and (max-width:760px){#prog{bottom:auto;top:calc(max(14px,env(safe-area-inset-top)) + 96px);left:max(16px,env(safe-area-inset-left));transform:none;width:46vw}}
+/* phone held sideways, or a short window */
+@media (max-height:480px) and (orientation:landscape){
+ #hud{--mid:clamp(170px,34vw,320px);gap:6px 12px;padding-top:max(8px,env(safe-area-inset-top));padding-bottom:max(12px,env(safe-area-inset-bottom))}
+ #brand{display:none}#midc{gap:8px}
+ .chip{font-size:13px;padding:3px 9px;gap:4px}.chip svg{width:15px;height:15px}#hearts{font-size:14px;letter-spacing:1px}
+ #tr{gap:4px}.ib{width:40px;height:40px}
+ #toast{font-size:14px;padding:7px 12px}
+ #board{font-size:12px!important;padding:5px 9px!important;min-width:0!important;gap:0 9px!important}#board span:nth-child(n+13){display:none}
+ #acts{gap:6px}#snap,#ferryBtn{min-height:44px;font-size:15px;padding-block:6px}
+ #side{flex-direction:row;align-items:flex-start}
+ #spd{width:108px;padding:5px 10px}#kmh{font-size:26px}#kmh small{font-size:12px}#mapWrap{width:80px;height:80px}
+}
+/* the smallest phones: the board shows name and distance only */
+@media (max-height:480px) and (orientation:landscape) and (max-width:640px){#hud{--mid:150px}#side{flex-direction:column;align-items:flex-end}#toast{font-size:12px;line-height:1.3;padding:5px 8px}#snap,#ferryBtn{font-size:13px;padding-inline:12px}}
+@media (max-width:640px){#board{grid-template-columns:minmax(0,auto) auto!important}#board span:nth-child(3n){display:none}}
+/* phone held upright, or a narrow window */
+@media (max-width:640px) and (orientation:portrait){
+ #hud{gap:8px;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto auto auto minmax(0,1fr) auto auto;grid-template-areas:"brand tr" "prog prog" "chips chips" "board side" ". ." "toast toast" "bot bot";padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}
+ #tl,#midc,#right{display:contents}
+ #brand{grid-area:brand;font-size:clamp(20px,6.4vw,26px);align-self:center;white-space:nowrap}
+ #tr{grid-area:tr;gap:6px}
+ #prog{grid-area:prog;grid-template-columns:1fr 1fr;grid-template-rows:auto auto;grid-auto-flow:column}
+ #chips{grid-area:chips}.chip{font-size:13px;padding:3px 10px;gap:4px}.chip svg{width:15px;height:15px}#hearts{font-size:15px;letter-spacing:1px}
+ #board{grid-area:board;justify-self:start;align-self:start;font-size:12px!important;min-width:0!important;gap:1px 10px!important;padding:6px 10px!important}#board span:nth-child(n+16){display:none}
+ #side{grid-area:side;display:flex;flex-direction:row;align-items:flex-start;justify-content:flex-end;gap:8px}
+ #spd,#mapWrap{position:static}#spd{width:102px;padding:6px 10px;gap:4px}#kmh{font-size:26px}#kmh small{font-size:12px}#mapWrap{width:84px;height:84px}#cruiseTag:empty{display:none}
+ #toast{grid-area:toast;justify-self:center;font-size:15px;padding:8px 14px}
+ #bot{grid-area:bot;padding:0;flex-wrap:wrap;justify-content:space-between}
+ #acts{order:-1;flex:0 0 100%}
+ .pad{gap:8px}
+}
 
-.screen{position:fixed;inset:0;display:flex;padding:24px;background:linear-gradient(180deg,rgba(14,58,53,.15),rgba(14,58,53,.72) 70%);overflow:auto}
+.screen{position:fixed;inset:0;display:flex;padding:max(24px,env(safe-area-inset-top)) max(24px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(24px,env(safe-area-inset-left));background:linear-gradient(180deg,rgba(14,58,53,.15),rgba(14,58,53,.72) 70%);overflow:auto}
 .card{margin:auto;width:min(620px,100%);border-radius:22px;padding:28px 30px 26px;background:rgba(10,40,36,.78);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line);box-shadow:0 20px 60px rgba(0,0,0,.4)}
 .card h1,.card h2{font:52px/1.05 "Tiro Bangla",serif;margin:0 0 6px;color:var(--ink)}
 .card h2{font-size:40px}
@@ -77,7 +119,7 @@ kbd{font:700 12px/1 system-ui,sans-serif;background:rgba(251,242,220,.92);color:
 #home .card{width:min(860px,100%)}
 .maps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 18px}
 .maps .bk svg{max-width:none;border-radius:8px;display:block}
-@media (min-width:900px){.bikes{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (min-width:640px){.bikes{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .bk{display:grid;gap:4px;text-align:start;padding:10px 12px 12px;border-radius:14px;background:rgba(251,242,220,.07);border:2px solid transparent;align-content:start}
 .bk.on{border-color:var(--tur);background:rgba(242,182,50,.14)}
 .bk:disabled{opacity:.5;cursor:not-allowed}
@@ -87,8 +129,6 @@ kbd{font:700 12px/1 system-ui,sans-serif;background:rgba(251,242,220,.92);color:
 .st{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 8px;align-items:center;font-size:13px;margin-top:4px}
 .st i{height:6px;border-radius:4px;background:rgba(251,242,220,.15);overflow:hidden}
 .st em{display:block;height:100%;background:var(--tur)}
-#ferryBtn{position:absolute;left:50%;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 110px);transform:translateX(-50%);border-radius:999px;padding:12px 22px;display:flex;gap:10px;align-items:center;font-weight:800;font-size:17px;background:#e9f4f1;color:#0e3a35;box-shadow:0 6px 20px rgba(0,0,0,.35)}
-@media (pointer:coarse){#ferryBtn{bottom:calc(max(18px,env(safe-area-inset-bottom)) + 140px)}}
 .mp{margin:0 0 18px;padding:14px 16px;border-radius:14px;background:rgba(95,179,201,.12);border:1px solid rgba(95,179,201,.35);display:grid;gap:10px}
 .mpTop{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:16px}
 .dot{width:10px;height:10px;border-radius:50%;background:#7fd18b;box-shadow:0 0 0 4px rgba(127,209,139,.2);flex:none}
@@ -98,7 +138,8 @@ kbd{font:700 12px/1 system-ui,sans-serif;background:rgba(251,242,220,.92);color:
 .mp input{font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.25);color:var(--ink);min-width:0;flex:1 1 180px}
 .mp input:focus-visible{outline:3px solid var(--tur);outline-offset:1px}
 .mp .btn{min-height:44px;font-size:16px;padding:8px 18px}
-#board{border-radius:12px;padding:8px 12px;font-size:14px;display:grid;grid-template-columns:auto auto auto;gap:2px 14px;min-width:200px}
+#board{border-radius:12px;padding:8px 12px;font-size:14px;display:grid;grid-template-columns:minmax(0,auto) auto auto;gap:2px 14px;max-width:100%}
+#board span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #board .me{color:var(--tur);font-weight:700}
 #board .h{font-size:12px;color:#cfc3a5}
 #cd{position:fixed;inset:0;display:grid;place-items:center;align-content:center;gap:10px;pointer-events:none;text-align:center;background:radial-gradient(circle,rgba(9,40,36,.45),transparent 60%)}
@@ -127,6 +168,16 @@ kbd{font:700 12px/1 system-ui,sans-serif;background:rgba(251,242,220,.92);color:
 #diary figure{margin:0;border-radius:10px;overflow:hidden;background:#f6ecd2;color:#2a2416;padding:6px 6px 4px;transform:rotate(var(--r));box-shadow:0 4px 10px rgba(0,0,0,.3)}
 #diary img{width:100%;aspect-ratio:8/5;object-fit:cover;display:block;border-radius:6px;background:#334}
 #diary figcaption{font-size:13px;font-weight:600;padding:3px 2px 0;display:flex;justify-content:space-between}
+/* the start button stays in reach while the card scrolls */
+#home .go{position:sticky;bottom:calc(-1*max(24px,env(safe-area-inset-bottom)));z-index:1;margin:0 -30px -26px;padding:12px 30px max(16px,env(safe-area-inset-bottom));background:#0c302b;border-top:1px solid var(--line);border-radius:0 0 21px 21px}
+@media (max-width:640px),(max-height:480px){
+ .screen{padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
+ .card{padding:18px 16px;border-radius:18px}.card h1{font-size:38px}.card h2{font-size:30px}.lead{font-size:16px;margin-bottom:14px}
+ #home .go{bottom:calc(-1*max(10px,env(safe-area-inset-bottom)));margin:0 -16px -18px;padding:10px 16px max(14px,env(safe-area-inset-bottom));border-radius:0 0 17px 17px}
+ .mp{padding:12px}.stats{grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:8px}.stats b{font-size:22px}.race{font-size:14px;gap:6px 10px}
+ #cdNum{font-size:min(160px,38vh)}
+}
+@media (max-width:640px){.go .btn{flex:1 1 auto}}
 @media (prefers-reduced-motion:reduce){#flash,#hurt,#toast{transition:none}}
 </style>
 </head>
@@ -148,26 +199,34 @@ kbd{font:700 12px/1 system-ui,sans-serif;background:rgba(251,242,220,.92);color:
   </div>
   <div id="board" class="glass" hidden></div>
  </div>
+ <div id="midc">
  <div id="prog">
   <div class="row"><span>ঘাট পর্যন্ত</span><span id="leftKm">—</span></div>
   <div class="bar glass" id="distBar"><i></i></div>
   <div class="row"><span id="tideLbl">জোয়ার উঠছে</span><span id="tidePct">—</span></div>
   <div class="bar glass" id="tideBar"><i></i></div>
  </div>
+  <div id="toast" class="glass" role="status"></div>
+ </div>
+ <div id="right">
  <div id="tr">
   <button class="ib glass" id="bSound" aria-label="শব্দ চালু বা বন্ধ (M)" title="শব্দ (M)"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M4 9h4l5-4v14l-5-4H4z"/><path id="sndWave" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button>
   <button class="ib glass" id="bCam" aria-label="ক্যামেরা বদলাও (C)" title="ক্যামেরা (C)"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M3 7h12v10H3zM16 10l5-3v10l-5-3z"/></svg></button>
   <button class="ib glass" id="bHomeHud" aria-label="হোমে ফিরে যাও (H)" title="হোম (H)"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 3 2 11.5h3V20h5.5v-5.5h3V20H19v-8.5h3z"/></svg></button>
   <button class="ib glass" id="bPause" aria-label="বিরতি (Esc)" title="বিরতি (Esc)"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M7 5h3v14H7zM14 5h3v14h-3z"/></svg></button>
  </div>
- <div id="spd" class="glass"><div id="kmh">০<small>কিমি/ঘ</small></div><div class="bar glass" id="stam"><i></i></div><div id="cruiseTag"></div></div>
- <div id="mapWrap"><canvas id="mini" width="280" height="280"></canvas></div>
- <div id="keysHint"><span><kbd>W</kbd>প্যাডেল</span><span><kbd>A</kbd><kbd>D</kbd>বাঁক</span><span><kbd>S</kbd>ব্রেক</span><span><kbd>Space</kbd>লাফ</span><span><kbd>Shift</kbd>জোরে</span><span><kbd>K</kbd>ক্রুজ</span><span><kbd>B</kbd>ঘণ্টা</span></div>
- <button id="snap" hidden><svg viewBox="0 0 24 24"><path fill="currentColor" d="M4 7h3l2-3h6l2 3h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="4" fill="#f2b632"/></svg><span id="snapName"></span><kbd>F</kbd></button>
- <button id="ferryBtn" hidden><span id="ferryTxt">ফেরি ছাড়ো</span><kbd>E</kbd></button>
- <div id="toast" class="glass" role="status"></div>
- <div id="touch">
-  <div class="pad" id="padL"><button class="glass" data-k="a" aria-label="বাঁয়ে">◀</button><button class="glass" data-k="d" aria-label="ডানে">▶</button></div>
+  <div id="side">
+  <div id="spd" class="glass"><div id="kmh">০<small>কিমি/ঘ</small></div><div class="bar glass" id="stam"><i></i></div><div id="cruiseTag"></div></div>
+  <div id="mapWrap"><canvas id="mini" width="280" height="280"></canvas></div>
+  </div>
+ </div>
+ <div id="bot">
+ <div class="pad" id="padL"><button class="glass" data-k="a" aria-label="বাঁয়ে">◀</button><button class="glass" data-k="d" aria-label="ডানে">▶</button></div>
+  <div id="acts">
+  <button id="ferryBtn" hidden><span id="ferryTxt">ফেরি ছাড়ো</span><kbd>E</kbd></button>
+  <button id="snap" hidden><svg viewBox="0 0 24 24"><path fill="currentColor" d="M4 7h3l2-3h6l2 3h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="4" fill="#f2b632"/></svg><span id="snapName"></span><kbd>F</kbd></button>
+  <div id="keysHint" class="noTouch"><span><kbd>W</kbd>প্যাডেল</span><span><kbd>A</kbd><kbd>D</kbd>বাঁক</span><span><kbd>S</kbd>ব্রেক</span><span><kbd>Space</kbd>লাফ</span><span><kbd>Shift</kbd>জোরে</span><span><kbd>K</kbd>ক্রুজ</span><span><kbd>B</kbd>ঘণ্টা</span></div>
+  </div>
   <div class="pad" id="padR"><button class="glass" data-k="space" aria-label="লাফ">লাফ</button><button class="glass" data-k="s" aria-label="ব্রেক">ব্রেক</button><button class="glass" data-k="w" aria-label="প্যাডেল">চালাও</button></div>
  </div>
 </div>
@@ -176,7 +235,8 @@ kbd{font:700 12px/1 system-ui,sans-serif;background:rgba(251,242,220,.92);color:
  <div class="card">
   <h1>ভাটির পথে</h1>
   <p class="lead" id="homeLead">বিকেলের ভাটায় বাদাবনের মাটির বাঁধ ধরে সাইকেল চালাও। গুঁড়ি আর শ্বাসমূল টপকে, মধুর হাঁড়ি কুড়িয়ে, হরিণ-কুমির-মাছরাঙার ছবি তুলে জোয়ার আসার আগেই গ্রামের ঘাটে পৌঁছাও।</p>
-  <div class="ctl">
+  <div class="ctl onlyTouch"><span><b>◀ ▶</b> বাঁয়ে-ডানে। <b>চালাও</b> চেপে ধরে প্যাডেল, <b>ব্রেক</b> থামতে, <b>লাফ</b> গুঁড়ি টপকাতে। প্রাণী কাছে এলে হলুদ <b>ছবি তোলো</b> বোতাম চাপো।</span></div>
+  <div class="ctl noTouch">
    <span><kbd>W</kbd>প্যাডেল · <kbd>S</kbd>ব্রেক</span>
    <span><kbd>A</kbd><kbd>D</kbd>বাঁয়ে-ডানে</span>
    <span><kbd>Space</kbd>লাফ</span>
@@ -911,7 +971,10 @@ const keys={};let camMode=0;const CAMS=[[5.6,2.3],[9.5,4.6],[3.6,1.55]];
 const hudCache={};
 const setT=(id,t)=>{if(hudCache[id]!==t){hudCache[id]=t;$(id).textContent=t}};
 let toastT=0;
-function toast(html,sec=3.2){const t=$('toast');t.innerHTML=html;t.style.opacity=1;toastT=sec}
+/* hints name keyboard keys; on a touch screen name the on-screen buttons instead */
+const TOUCH=matchMedia('(pointer:coarse)');
+const touchText=h=>!TOUCH.matches?h:h.replace('<b>A</b>/<b>D</b>','<b>◀</b>/<b>▶</b>').replace(/<b>Space<\/b> \S+ লাফাও/,'<b>লাফ</b> চাপো').replace('<b>E</b> চাপো','<b>ফেরি ছাড়ো</b> চাপো').replace(' F ',' ');
+function toast(html,sec=3.2){const t=$('toast');t.innerHTML=touchText(html);t.style.opacity=1;toastT=sec}
 function updHud(){
  setT('hearts','♥'.repeat(Math.max(0,G.hearts))+'♡'.repeat(Math.max(0,G.maxH-G.hearts)));setT('honeyN',bn(G.honey));setT('photoN',bn(G.shots.length)+'/'+bn(animals.length));setT('scoreN',bn(G.score));
  $('kmh').firstChild.nodeValue=bn(Math.round(G.v*3.6));
@@ -948,14 +1011,14 @@ addEventListener('keydown',e=>{if(e.target&&/^(INPUT|TEXTAREA)$/.test(e.target.t
  if(e.code==='Escape'||e.code==='KeyP'){if(G.run&&!G.over)setPause(!G.paused)}});
 addEventListener('keyup',e=>{const k=KM[e.code];if(k)keys[k]=false});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false;if(G.run&&!G.over)setPause(true)});
-document.querySelectorAll('#touch button').forEach(b=>{const k=b.dataset.k;
+document.querySelectorAll('.pad button').forEach(b=>{const k=b.dataset.k;
  const on=e=>{e.preventDefault();keys[k]=true;b.classList.add('on');if(k==='space')jump();try{b.setPointerCapture(e.pointerId)}catch(_){}},off=()=>{keys[k]=false;b.classList.remove('on')};
- b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off);b.addEventListener('lostpointercapture',off)});
+ b.addEventListener('contextmenu',e=>e.preventDefault());b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off);b.addEventListener('lostpointercapture',off)});
 $('snap').addEventListener('click',snap);$('ferryBtn').addEventListener('click',ferryGo);
 $('bCam').addEventListener('click',cycleCam);$('bSound').addEventListener('click',toggleSound);$('bPause').addEventListener('click',()=>setPause(true));
 $('bCont').addEventListener('click',()=>setPause(false));$('bRestart').addEventListener('click',()=>{$('pauseS').hidden=true;start()});
 $('bAgain').addEventListener('click',()=>start());
-function goHome(){reset();G.raceId=null;G.lockUntil=0;$('cd').hidden=true;$('raceChip').hidden=true;$('hud').hidden=true;$('pauseS').hidden=true;$('endS').hidden=true;$('home').hidden=false;renderBikes();$('bStart').focus()}
+function goHome(){reset();G.raceId=null;G.lockUntil=0;$('cd').hidden=true;$('raceChip').hidden=true;$('hud').hidden=true;$('pauseS').hidden=true;$('endS').hidden=true;$('home').hidden=false;renderBikes();$('bStart').focus({preventScroll:true});$('home').scrollTop=0}
 $('bHome').addEventListener('click',goHome);$('bHomeHud').addEventListener('click',goHome);$('bGoHome').addEventListener('click',goHome);
 const vmax=a=>(-.22+Math.sqrt(.0484+.12*a))/.06;
 function bikeSvg(B){const c=B.col===0x22272a?'#9aa7ad':'#'+B.col.toString(16).padStart(6,'0'),w=Math.max(2,B.tyre*70).toFixed(1);
@@ -1005,9 +1068,9 @@ function finish(won){G.over=true;G.run=false;G.cruise=false;if(G.raceId){G.fin={
  const mins=Math.floor(G.time/60),secs=Math.floor(G.time%60);
  const st=[['big',bn(G.score),'মোট পয়েন্ট'],['',bn((Math.min(G.s,FIN)/1000).toFixed(2))+' কিমি','পথ'],['',bn(mins)+':'+bn(String(secs).padStart(2,'0')),'সময়'],['',bn(G.honey),MAP.pot],['',bn(G.shots.length)+'/'+bn(animals.length),'প্রাণীর ছবি'],['',won?'+'+bn(tideBonus+heartBonus):'—',MAP.tide+' ও জীবন বোনাস']];
  $('endStats').innerHTML=st.map(([c,b,s])=>`<div class="${c}"><b>${b}</b><span>${s}</span></div>`).join('');
- const d=$('diary');d.innerHTML='';$('diaryHead').textContent=G.shots.length?'বন ডায়েরি · তোমার তোলা ছবি':'বন ডায়েরি ফাঁকা। পরেরবার হলুদ বোতাম দেখলে F চাপো।';
+ const d=$('diary');d.innerHTML='';$('diaryHead').textContent=G.shots.length?'বন ডায়েরি · তোমার তোলা ছবি':touchText('বন ডায়েরি ফাঁকা। পরেরবার হলুদ বোতাম দেখলে F চাপো।');
  G.shots.forEach((s,i)=>{const f=document.createElement('figure');f.style.setProperty('--r',((i%3)-1)*1.5+'deg');const im=document.createElement('img');im.alt=s.name;if(s.img)im.src=s.img;const cap=document.createElement('figcaption');const n=document.createElement('span');n.textContent=s.name;const p=document.createElement('span');p.textContent='+'+bn(s.pts);cap.append(n,p);f.append(im,cap);d.append(f)});
- const nu=BIKES.filter(B=>B.need>prevBest&&B.need<=best).map(B=>B.name);$('endBest').textContent=(isBest?'নতুন সেরা স্কোর!':'সেরা: '+bn(best))+(nu.length?' নতুন সাইকেল খুলেছে: '+nu.join(', '):'');renderBikes();$('bAgain').focus();renderRace()}
+ const nu=BIKES.filter(B=>B.need>prevBest&&B.need<=best).map(B=>B.name);$('endBest').textContent=(isBest?'নতুন সেরা স্কোর!':'সেরা: '+bn(best))+(nu.length?' নতুন সাইকেল খুলেছে: '+nu.join(', '):'');renderBikes();$('bAgain').focus({preventScroll:true});$('endS').scrollTop=0;renderRace()}
 function hit(){G.hearts--;G.v*=.12;G.inv=2;G.wob=1;play('crash');const h=$('hurt');h.style.transition='none';h.style.opacity=1;void h.offsetWidth;requestAnimationFrame(()=>{h.style.transition='';h.style.opacity=0});
  if(G.hearts<=0)setTimeout(()=>finish(false),700);else toast(G.hearts===1?'শেষ জীবন! সামনে নজর রাখো।':MAP.ouch)}
 
@@ -1251,7 +1314,7 @@ const hot=window.claude&&window.claude.hot;
 function boot(data){data=data||{};if(data.best>best){best=data.best;renderBikes()}
  if(data.run&&data.run.s>20&&(data.run.map|0)===MI){saved=data.run;$('bResume').hidden=false}
  $('bestLine').textContent=best?'সেরা স্কোর: '+bn(best):'';
- const b=$('bStart');b.disabled=false;b.textContent='যাত্রা শুরু';b.focus()}
+ const b=$('bStart');b.disabled=false;b.textContent='যাত্রা শুরু';b.focus({preventScroll:true})}
 if(hot){try{hot.snapshot(()=>({best,run:G.run&&!G.over?{map:MI,s:G.s,hearts:G.hearts,honey:G.honey,score:G.score,tide:G.tide,time:G.time,bike:sel,shot:animals.map((a,i)=>a.shot?i:-1).filter(i=>i>=0)}:null}))}catch(e){}}
 hot&&hot.ready?hot.ready(boot):boot(hot&&hot.data);
 }
